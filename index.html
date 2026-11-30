@@ -223,6 +223,15 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
+    .ad-slot-card {
+      background: rgba(13, 16, 33, 0.72);
+      border: 1px solid rgba(167, 139, 250, 0.14);
+      border-radius: 18px;
+      padding: 10px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
     .line-clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -354,6 +363,28 @@
     <!-- Toast / Status Message -->
     <div id="statusBox" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm border"></div>
 
+    <!-- Top Leaderboard Banner Slot (728x90 Desktop / 320x50 Mobile) -->
+    <div class="mb-6 flex flex-col items-center justify-center gap-2">
+      <div class="hidden md:flex ad-slot-card justify-center">
+        <div
+          class="adsterra-banner-slot"
+          data-ad-key="0bd78c6bdccfe4092413d6062c34c439"
+          data-ad-width="728"
+          data-ad-height="90"
+          data-ad-src="https://dcengg.org/22/0bd78c6bdccfe4092413d6062c34c439"
+        ></div>
+      </div>
+      <div class="flex md:hidden ad-slot-card justify-center">
+        <div
+          class="adsterra-banner-slot"
+          data-ad-key="350c4cff10d0f04a13cdb31d50637012"
+          data-ad-width="320"
+          data-ad-height="50"
+          data-ad-src="https://dcengg.org/22/350c4cff10d0f04a13cdb31d50637012"
+        ></div>
+      </div>
+    </div>
+
     <!-- Dedicated Single Post Page View (#watch=<id>) -->
     <section id="singlePostPage" class="hidden">
       <div class="glass-panel rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -385,6 +416,19 @@
       </div>
 
       <div id="singlePostContainer" class="modal-pop"></div>
+
+      <!-- Post Page Box Banner (300x250) -->
+      <div class="mt-6 flex justify-center">
+        <div class="ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="f331a3ef46ae1deb5e8704dccdddb19e"
+            data-ad-width="300"
+            data-ad-height="250"
+            data-ad-src="https://dcengg.org/22/f331a3ef46ae1deb5e8704dccdddb19e"
+          ></div>
+        </div>
+      </div>
     </section>
 
     <!-- Main Feed View (#home) -->
@@ -432,6 +476,19 @@
         </div>
       </section>
 
+      <!-- Mid Banner Slot (468x60) -->
+      <div class="mb-6 flex justify-center">
+        <div class="ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="e6b25263b68de593186caa5ab3bcf0ec"
+            data-ad-width="468"
+            data-ad-height="60"
+            data-ad-src="https://dcengg.org/22/e6b25263b68de593186caa5ab3bcf0ec"
+          ></div>
+        </div>
+      </div>
+
       <!-- Video Grid -->
       <section>
         <div class="flex items-center justify-between mb-4">
@@ -444,6 +501,45 @@
         <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         <div id="emptyState" class="hidden glass-panel rounded-2xl text-center py-16 px-4 text-slate-400">
           No videos match your search right now.
+        </div>
+      </section>
+
+      <!-- Native Banner Slot -->
+      <section class="mt-8 glass-panel rounded-2xl p-4 border border-violet-400/15">
+        <script async="async" data-cfasync="false" src="https://dcengg.org/21/05e9a18f0d51cd5d1c0a7e90d6cccbe6"></script>
+        <div id="container-05e9a18f0d51cd5d1c0a7e90d6cccbe6"></div>
+      </section>
+
+      <!-- Lower Banners Showcase (300x250 + Desktop Skyscrapers 160x600 & 160x300) -->
+      <section class="mt-7 flex flex-wrap items-start justify-center gap-4">
+        <div class="ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="f331a3ef46ae1deb5e8704dccdddb19e"
+            data-ad-width="300"
+            data-ad-height="250"
+            data-ad-src="https://dcengg.org/22/f331a3ef46ae1deb5e8704dccdddb19e"
+          ></div>
+        </div>
+
+        <div class="hidden lg:block ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="f354bc8bce40838e097b33ec03562c80"
+            data-ad-width="160"
+            data-ad-height="600"
+            data-ad-src="https://dcengg.org/22/f354bc8bce40838e097b33ec03562c80"
+          ></div>
+        </div>
+
+        <div class="hidden sm:block ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="5b0d628724882aa9d3bb05dbdf4ca71c"
+            data-ad-width="160"
+            data-ad-height="300"
+            data-ad-src="https://dcengg.org/22/5b0d628724882aa9d3bb05dbdf4ca71c"
+          ></div>
         </div>
       </section>
     </div>
@@ -532,6 +628,10 @@
     </div>
   </div>
 
+  <!-- Adsterra Popunder & Social Bar -->
+  <script data-cfasync="false" src="https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"></script>
+  <script data-cfasync="false" src="https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d"></script>
+
   <script>
     const FIREBASE_DB_URL = "https://hodama-ewa-default-rtdb.firebaseio.com";
     const BOT_USERNAME = "NOTIFYPhotohub_BOT";
@@ -558,6 +658,44 @@
     let pendingStepIndex = null;
     let adOpenedAtMs = null;
     let countdownInterval = null;
+
+    function mountIsolatedBanners() {
+      const slots = document.querySelectorAll(".adsterra-banner-slot");
+      slots.forEach((slot) => {
+        if (slot.dataset.mounted === "1") return;
+        const rect = slot.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const key = slot.dataset.adKey;
+        const width = Number(slot.dataset.adWidth || 300);
+        const height = Number(slot.dataset.adHeight || 250);
+        const src = slot.dataset.adSrc;
+        if (!key || !src) return;
+
+        slot.dataset.mounted = "1";
+        const iframe = document.createElement("iframe");
+        iframe.width = String(width);
+        iframe.height = String(height);
+        iframe.style.width = `${width}px`;
+        iframe.style.height = `${height}px`;
+        iframe.style.border = "0";
+        iframe.style.overflow = "hidden";
+        iframe.style.display = "block";
+        iframe.setAttribute("scrolling", "no");
+        iframe.setAttribute("frameborder", "0");
+
+        const docContent = `<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body><script>atOptions={'key':'${key}','format':'iframe','height':${height},'width':${width},'params':{}};<\/script><script data-cfasync="false" src="${src}"><\/script></body></html>`;
+        slot.innerHTML = "";
+        slot.appendChild(iframe);
+
+        const frameDoc = iframe.contentWindow && iframe.contentWindow.document;
+        if (frameDoc) {
+          frameDoc.open();
+          frameDoc.write(docContent);
+          frameDoc.close();
+        }
+      });
+    }
 
     function computeTrendingSet(list) {
       const set = new Set();
@@ -912,6 +1050,7 @@
         searchWrap.classList.remove("hidden");
         postContainer.innerHTML = "";
         showStatus("");
+        mountIsolatedBanners();
         return;
       }
 
@@ -928,6 +1067,7 @@
         singlePage.classList.add("hidden");
         homePage.classList.remove("hidden");
         showStatus("ඉල්ලූ Post එක සොයාගත නොහැක (Invalid or removed post link).", true);
+        mountIsolatedBanners();
         return;
       }
 
@@ -936,6 +1076,7 @@
       copyBtn.dataset.url = getWatchUrl(found.id);
       postContainer.innerHTML = renderSinglePostDetailHtml(found);
       singlePage.classList.remove("hidden");
+      mountIsolatedBanners();
 
       if (lastViewedRouteId !== found.id) {
         lastViewedRouteId = found.id;
@@ -994,9 +1135,11 @@
         showStatus("");
         renderGrid();
         renderRouteView();
+        mountIsolatedBanners();
       } catch (err) {
         console.error(err);
         showStatus("වීඩියෝ load කිරීමට නොහැකි විය. FIREBASE_DB_URL පරීක්ෂා කරන්න.", true);
+        mountIsolatedBanners();
       }
     }
 
@@ -1167,6 +1310,7 @@
 
     document.addEventListener("visibilitychange", verifyPendingAdReturn);
     window.addEventListener("focus", verifyPendingAdReturn);
+    window.addEventListener("resize", mountIsolatedBanners);
 
     document.querySelectorAll(".sort-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1219,6 +1363,7 @@
     document.getElementById("refreshBtn").addEventListener("click", loadVideos);
     window.addEventListener("hashchange", renderRouteView);
 
+    mountIsolatedBanners();
     loadVideos();
   </script>
 </body>
