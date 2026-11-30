@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhotoHub Vault — HD Video Stream</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Sinhala"', 'sans-serif']
+          },
+          colors: {
+            voidbg: '#05060c',
+            cardbg: '#0d1021',
+            softbg: '#151932',
+            neonviolet: '#8b5cf6',
+            neonpink: '#ec4899',
+            neoncyan: '#22d3ee'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #05060c;
+      color: #f3f5ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Animated Background Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(115px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 460px;
+      height: 460px;
+      top: -120px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.42), transparent 70%);
+    }
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      top: 14%;
+      right: -140px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.32), transparent 70%);
+      animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 420px;
+      height: 420px;
+      bottom: -130px;
+      left: 28%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.24), transparent 70%);
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(34px, -26px) scale(1.08); }
+      100% { transform: translate(-24px, 28px) scale(0.95); }
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      background: rgba(13, 16, 33, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(167, 139, 250, 0.16);
+    }
+
+    /* Trending Badge Glow */
+    .trending-badge {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      box-shadow: 0 6px 20px -2px rgba(236, 72, 153, 0.6);
+      animation: trendPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes trendPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Video Card + Hover Glow + Sheen + Entrance Animation */
+    .video-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(19, 24, 48, 0.94) 0%, rgba(10, 13, 27, 0.99) 100%);
+      border: 1px solid rgba(167, 139, 250, 0.15);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: cardFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .video-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.05) 50%, transparent 65%);
+      transform: translateX(-120%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .video-card:hover::before {
+      transform: translateX(120%);
+    }
+    .video-card:hover {
+      transform: translateY(-7px);
+      border-color: rgba(236, 72, 153, 0.58);
+      box-shadow: 0 24px 48px -14px rgba(139, 92, 246, 0.36), 0 0 0 1px rgba(34, 211, 238, 0.24);
+    }
+    .video-card:hover .thumb-img {
+      transform: scale(1.08);
+    }
+    .video-card:hover .play-pill {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .thumb-img {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .play-pill {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.82);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardFadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Shimmer Button Effect */
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transform: skewX(-20deg);
+      animation: shimmerSweep 3.2s infinite;
+    }
+    @keyframes shimmerSweep {
+      0%, 55% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    /* Modal / Page Pop-in & Warning Shake */
+    .modal-pop {
+      animation: modalPopIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .shake-warn {
+      animation: shakeBox 0.42s ease-in-out;
+    }
+    @keyframes shakeBox {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* Numbered Step Squares (1 2 3 4) */
+    .step-num-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+    .step-num-active {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 8px 22px -4px rgba(139, 92, 246, 0.65);
+      border: 1px solid rgba(196, 181, 253, 0.45);
+      transform: translateY(-2px);
+    }
+    .step-num-done {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .step-num-idle {
+      background: rgba(21, 25, 50, 0.92);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white relative">
+  <!-- Floating Ambient Orbs -->
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <!-- Welcome Modal (Shown on Visit) -->
+  <div id="welcomeBackdrop" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="welcomeDialog" class="modal-pop relative max-w-lg w-full rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-[#13172c] via-[#0e1224] to-[#0a0d1b] border border-violet-400/20 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] text-center">
+      <button
+        id="closeWelcomeBtn"
+        type="button"
+        aria-label="Close Welcome"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-lg transition cursor-pointer"
+      >
+        &times;
+      </button>
+
+      <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/25 via-fuchsia-500/20 to-amber-400/20 border border-violet-400/30 flex items-center justify-center text-2xl shadow-lg shadow-violet-500/15 animate-bounce">
+        👋
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-[11px] font-bold tracking-wider uppercase text-violet-200 mb-3">
+        <span>PHOTOHUB VAULT</span>
+        <span class="text-violet-400">•</span>
+        <span>INSTANT ACCESS</span>
+      </div>
+
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-2">
+        Welcome! <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-fuchsia-200 to-cyan-200">සාදරයෙන් පිළිගන්නවා!</span>
+      </h2>
+
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mx-auto mb-4">
+        Explore trending posts, complete the quick <span class="text-cyan-300 font-semibold">5s</span> steps to unlock, and get your videos directly in Telegram!
+      </p>
+
+      <div class="rounded-2xl bg-[#161b33]/90 border border-white/10 px-4 py-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed mb-6">
+        Trending posts බලන්න, තත්පර <span class="text-cyan-300 font-bold">5ක</span> steps සම්පූර්ණ කර unlock කරන්න — අලුත්ම updates සඳහා අපේ <span class="font-bold text-white">Hodamaewa</span> Telegram group එකටත් join වෙන්න!
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          id="enterVaultBtn"
+          type="button"
+          class="btn-shimmer py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-red-500 to-orange-500 hover:brightness-110 active:scale-[0.98] font-extrabold text-sm text-white shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>🔥</span>
+          <span>Enter Vault</span>
+        </button>
+        <a
+          id="joinHodamaewaBtn"
+          href="https://t.me/Hodamaewa"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 hover:brightness-110 active:scale-[0.98] font-extrabold text-sm text-white shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2 transition"
+        >
+          <span>📣</span>
+          <span>Join Hodamaewa</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-violet-400/15">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="#home" id="brandLogo" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 flex items-center justify-center font-black text-white shadow-lg shadow-violet-500/30 group-hover:scale-105 group-hover:rotate-3 transition">
+          PH
+        </div>
+        <div>
+          <div class="font-extrabold text-base sm:text-lg tracking-tight group-hover:text-fuchsia-300 transition">
+            PhotoHub <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300">Vault</span>
+          </div>
+          <div class="text-[11px] text-slate-400">Instant Telegram Delivery</div>
+        </div>
+      </a>
+
+      <div id="searchWrap" class="flex-1 max-w-md min-w-[210px] relative">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="වීඩියෝ සොයන්න (Search videos)..."
+          class="w-full pl-4 pr-9 py-2 rounded-xl bg-softbg/90 border border-violet-400/20 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-500/20 transition"
+        />
+        <span class="absolute right-3 top-2.5 text-slate-400 text-xs">⌕</span>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <a
+          href="https://t.me/Hodamaewa"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 font-semibold transition"
+        >
+          <span>📣</span>
+          <span>Hodamaewa</span>
+        </a>
+        <button
+          id="openWelcomeBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-violet-200 font-semibold transition cursor-pointer"
+        >
+          👋 Welcome
+        </button>
+        <span id="totalCountBadge" class="px-3 py-1.5 rounded-xl bg-softbg border border-violet-400/20 text-slate-200 font-medium">
+          0 Videos
+        </span>
+        <button
+          id="refreshBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-slate-100 font-medium transition active:scale-95 cursor-pointer"
+        >
+          ↻ Sync
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 py-7">
+    <!-- Toast / Status Message -->
+    <div id="statusBox" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm border"></div>
+
+    <!-- Dedicated Single Post Page View (#watch=<id>) -->
+    <section id="singlePostPage" class="hidden">
+      <div class="glass-panel rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <a href="#home" class="text-slate-400 hover:text-cyan-300 font-semibold transition">🏠 Home</a>
+          <span class="text-slate-600">/</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-bold">
+            ✦ Post Page
+          </span>
+          <span id="postPageKeyBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-lg bg-softbg border border-violet-400/20 text-slate-300"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="copySinglePostUrlBtn"
+            type="button"
+            class="text-xs px-3.5 py-2 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/25 text-violet-200 font-semibold transition cursor-pointer"
+          >
+            🔗 Copy Group Link
+          </button>
+          <button
+            id="backHomeBtn"
+            type="button"
+            class="text-xs px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-bold shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
+          >
+            ← All Videos
+          </button>
+        </div>
+      </div>
+
+      <div id="singlePostContainer" class="modal-pop"></div>
+    </section>
+
+    <!-- Main Feed View (#home) -->
+    <div id="homeFeedPage">
+      <!-- Hero Strip + Total Views & Unlocked Summary -->
+      <section class="glass-panel rounded-3xl p-5 sm:p-7 mb-7 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/30 mb-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+              EXCLUSIVE VAULT
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Watch &amp; Unlock <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300">Featured Clips</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl leading-relaxed">
+              පියවර 4 සම්පූර්ණ කර (සෑම Ad එකකම <span class="text-cyan-300 font-semibold">තත්පර 5ක්</span> රැඳී සිට) ඔබේ Telegram Bot වීඩියෝව ලබාගන්න.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center gap-2">
+              <div class="px-3.5 py-2 rounded-2xl bg-softbg/90 border border-cyan-400/25 hover:border-cyan-400/50 hover:-translate-y-0.5 transition">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Total Views</div>
+                <div id="totalViewsStat" class="text-sm sm:text-base font-extrabold text-cyan-300">0</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-softbg/90 border border-emerald-400/25 hover:border-emerald-400/50 hover:-translate-y-0.5 transition">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Total Unlocked</div>
+                <div id="totalUnlockedStat" class="text-sm sm:text-base font-extrabold text-emerald-300">0</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 bg-softbg/85 p-1 rounded-2xl border border-violet-400/20 self-start sm:self-auto">
+              <button data-sort="latest" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25 transition cursor-pointer">
+                Latest
+              </button>
+              <button data-sort="views" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                Top Views
+              </button>
+              <button data-sort="unlocked" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                Most Unlocked
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Grid -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold tracking-tight flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            Video Feed
+          </h2>
+          <span id="filterInfo" class="text-xs text-slate-400"></span>
+        </div>
+        <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="emptyState" class="hidden glass-panel rounded-2xl text-center py-16 px-4 text-slate-400">
+          No videos match your search right now.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 4-Step Unlock Modal -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="modalDialog" class="modal-pop glass-panel max-w-md w-full rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl">
+      <div class="aspect-video bg-black relative overflow-hidden">
+        <img id="modalThumb" src="" alt="" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0d1021] via-transparent to-black/35"></div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 hover:bg-fuchsia-600 text-white flex items-center justify-center text-lg transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="p-6 pt-4">
+        <h3 id="modalTitle" class="text-lg font-bold leading-snug mb-2.5"></h3>
+
+        <div class="flex items-center gap-2 text-xs mb-4">
+          <span id="modalViewsBadge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
+            👁 0 Views
+          </span>
+          <span id="modalUnlockedBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold">
+            🔓 0 Unlocked
+          </span>
+        </div>
+
+        <!-- Numbered Step Buttons (1 2 3 4) -->
+        <div id="stepPillsRow" class="flex items-center justify-center gap-2.5 mb-3.5"></div>
+
+        <!-- Step Progress Bar -->
+        <div class="mb-4">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+            <span id="stepLabelText">Unlock 1 of 4</span>
+            <span id="stepProgressPct" class="font-semibold text-cyan-300">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-softbg overflow-hidden border border-violet-400/20">
+            <div id="stepProgressBar" class="h-full w-0 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 transition-all duration-500"></div>
+          </div>
+        </div>
+
+        <!-- Sinhala Warning / Live Countdown Box -->
+        <div id="unlockWarningBox" class="hidden mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border leading-relaxed"></div>
+
+        <!-- Steps 1 to 4 Box -->
+        <div id="unlockStepBox">
+          <div id="stepHintBox" class="mb-4 rounded-2xl bg-softbg/80 border border-violet-400/20 p-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></div>
+          <button
+            id="unlockStepBtn"
+            type="button"
+            class="btn-shimmer w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] font-extrabold text-sm text-white shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
+          >
+            🔓 Unlock 1 →
+          </button>
+        </div>
+
+        <!-- Final Ready Box -->
+        <div id="finalReadyBox" class="hidden">
+          <div class="mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-3.5 text-xs sm:text-[13px] text-emerald-200 leading-relaxed">
+            🎉 <b>සාර්ථකයි!</b> පියවර 4 ම සම්පූර්ණයි. දැන් පහත බොත්තම ඔබා <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න.
+          </div>
+          <div class="flex items-center gap-2.5">
+            <a
+              id="modalBotLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-shimmer flex-1 text-center py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 font-extrabold text-sm text-white shadow-lg shadow-emerald-500/25 transition"
+            >
+              Open NOTIFYPhotohub_BOT
+            </a>
+            <button
+              id="modalCopyBtn"
+              type="button"
+              class="py-3 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-medium transition cursor-pointer"
+            >
+              Copy Link
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = "https://hodama-ewa-default-rtdb.firebaseio.com";
+    const BOT_USERNAME = "NOTIFYPhotohub_BOT";
+    const TELEGRAM_GROUP_URL = "https://t.me/Hodamaewa";
+    const FALLBACK_THUMB = "https://via.placeholder.com/640x360/0d1021/a78bfa?text=PhotoHub+Vault";
+    const REQUIRED_AD_SECONDS = 5;
+    const TRENDING_MIN_VIEWS = 10;
+
+    const UNLOCK_STEPS = [
+      { label: "Unlock 1", url: "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6" },
+      { label: "Unlock 2", url: "https://asiafilm.org/4/c01fb21e767d69cb0e7b3de36d80f422" },
+      { label: "Unlock 3", url: "https://uplcm.com/4/12250079" },
+      { label: "Unlock 4", url: "https://uplcm.com/4/10303491" }
+    ];
+
+    let allVideos = [];
+    let trendingIds = new Set();
+    let currentSort = "latest";
+    let activeVideo = null;
+    let currentStepIndex = 0;
+    let lastViewedRouteId = null;
+
+    // Per-step 5s ad return tracking
+    let pendingStepIndex = null;
+    let adOpenedAtMs = null;
+    let countdownInterval = null;
+
+    function computeTrendingSet(list) {
+      const set = new Set();
+      if (!Array.isArray(list) || !list.length) return set;
+
+      for (const v of list) {
+        if (Number(v.views || 0) >= TRENDING_MIN_VIEWS) {
+          set.add(v.id);
+        }
+      }
+
+      if (set.size === 0) {
+        const top = [...list]
+          .filter((v) => Number(v.views || 0) > 0)
+          .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
+          .slice(0, 3);
+        for (const v of top) set.add(v.id);
+      }
+
+      return set;
+    }
+
+    function renderTrendingBadgeHtml(videoId) {
+      if (!trendingIds.has(videoId)) return "";
+      return `
+        <span class="trending-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase text-white">
+          <span>🔥</span>
+          <span>TRENDING</span>
+        </span>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function safeUrl(url, fallback = "") {
+      const u = String(url || "").trim();
+      if (u.startsWith("https://") || u.startsWith("http://")) return u;
+      return fallback;
+    }
+
+    function formatNumber(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function getBotLink(video) {
+      const direct = safeUrl(video.bot_link);
+      if (direct) return direct;
+      if (video.file_unique_id) {
+        return `https://t.me/${encodeURIComponent(BOT_USERNAME)}?start=vid_${encodeURIComponent(video.file_unique_id)}`;
+      }
+      return `https://t.me/${encodeURIComponent(BOT_USERNAME)}`;
+    }
+
+    function getWatchUrl(id) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}#watch=${encodeURIComponent(id)}`;
+    }
+
+    function openWelcomeModal() {
+      const backdrop = document.getElementById("welcomeBackdrop");
+      const dialog = document.getElementById("welcomeDialog");
+      backdrop.classList.remove("hidden");
+      dialog.classList.remove("modal-pop");
+      void dialog.offsetWidth;
+      dialog.classList.add("modal-pop");
+    }
+
+    function closeWelcomeModal() {
+      document.getElementById("welcomeBackdrop").classList.add("hidden");
+    }
+
+    function showStatus(msg, isError = false) {
+      const box = document.getElementById("statusBox");
+      if (!msg) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.textContent = msg;
+      box.className = isError
+        ? "mb-6 rounded-2xl px-4 py-3 text-sm border border-rose-500/40 bg-rose-500/15 text-rose-200"
+        : "mb-6 rounded-2xl px-4 py-3 text-sm border border-violet-400/20 bg-softbg text-slate-200";
+      box.classList.remove("hidden");
+    }
+
+    function clearCountdownTimer() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function setModalNotice(htmlMsg, type = "warning") {
+      const box = document.getElementById("unlockWarningBox");
+      if (!htmlMsg) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = htmlMsg;
+      box.classList.remove("shake-warn");
+      void box.offsetWidth;
+
+      if (type === "warning") {
+        box.className =
+          "shake-warn mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-rose-400/50 bg-rose-500/15 text-rose-200 leading-relaxed";
+      } else if (type === "success") {
+        box.className =
+          "mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 leading-relaxed";
+      } else {
+        box.className =
+          "mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 leading-relaxed";
+      }
+      box.classList.remove("hidden");
+    }
+
+    function updateSummaryStats() {
+      let totalViews = 0;
+      let totalUnlocked = 0;
+      for (const v of allVideos) {
+        totalViews += Number(v.views || 0);
+        totalUnlocked += Number(v.unlocked || 0);
+      }
+      document.getElementById("totalViewsStat").textContent = formatNumber(totalViews);
+      document.getElementById("totalUnlockedStat").textContent = formatNumber(totalUnlocked);
+    }
+
+    async function incrementVideoViews(video) {
+      if (!video || !video.id) return;
+      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
+      const nextViews = Number(video.views || 0) + 1;
+      video.views = nextViews;
+      trendingIds = computeTrendingSet(allVideos);
+
+      updateSummaryStats();
+      renderGrid();
+      document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(nextViews)} Views`;
+
+      try {
+        await fetch(`${cleanUrl}/videos/${encodeURIComponent(video.id)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ views: nextViews })
+        });
+      } catch (err) {
+        console.warn("View count update skipped:", err);
+      }
+    }
+
+    function getSortedVideos(list) {
+      const copy = [...list];
+      if (currentSort === "views") {
+        copy.sort((a, b) => Number(b.views || 0) - Number(a.views || 0));
+      } else if (currentSort === "unlocked") {
+        copy.sort((a, b) => Number(b.unlocked || 0) - Number(a.unlocked || 0));
+      } else {
+        copy.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
+      }
+      return copy;
+    }
+
+    function renderCardHtml(video, index = 0) {
+      const thumb = safeUrl(video.thumb_url, FALLBACK_THUMB);
+      const title = escapeHtml(video.title || "Untitled Video");
+      const views = formatNumber(video.views);
+      const unlocked = formatNumber(video.unlocked);
+      const watchLink = getWatchUrl(video.id);
+      const delayMs = Math.min(index * 55, 500);
+      const trendBadge = renderTrendingBadgeHtml(video.id);
+
+      return `
+        <article style="animation-delay:${delayMs}ms" class="video-card rounded-2xl overflow-hidden flex flex-col justify-between">
+          <div class="relative aspect-video bg-black overflow-hidden group">
+            <img
+              src="${escapeHtml(thumb)}"
+              alt="${title}"
+              loading="lazy"
+              onerror="this.src='${FALLBACK_THUMB}'"
+              class="thumb-img w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#05060c]/75 via-transparent to-black/35"></div>
+            ${trendBadge ? `<div class="absolute top-2.5 left-2.5 z-10">${trendBadge}</div>` : ""}
+            <button
+              type="button"
+              data-action="open"
+              data-id="${escapeHtml(video.id)}"
+              aria-label="Unlock ${title}"
+              class="play-pill absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-xl shadow-fuchsia-500/40 cursor-pointer"
+            >
+              ▶
+            </button>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-end gap-1.5 text-[11px] mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-semibold">
+                  👁 ${views}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-semibold">
+                  🔓 ${unlocked}
+                </span>
+              </div>
+              <h3 class="font-bold text-sm sm:text-base text-white leading-snug line-clamp-2">${title}</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <a
+                href="${escapeHtml(watchLink)}"
+                class="btn-shimmer flex-1 text-center py-2.5 px-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-fuchsia-500/25 transition"
+              >
+                📄 Open Post
+              </a>
+              <button
+                type="button"
+                data-action="copy"
+                data-url="${escapeHtml(watchLink)}"
+                class="py-2.5 px-3 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs text-slate-200 font-medium transition cursor-pointer"
+              >
+                Copy Link
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function getWatchedIdFromHash() {
+      const h = window.location.hash || "";
+      const match = h.match(/^#watch=(.+)$/);
+      return match ? decodeURIComponent(match[1]) : "";
+    }
+
+    function renderSinglePostDetailHtml(video) {
+      const thumb = safeUrl(video.thumb_url, FALLBACK_THUMB);
+      const title = escapeHtml(video.title || "Untitled Video");
+      const views = formatNumber(video.views);
+      const unlocked = formatNumber(video.unlocked);
+      const watchLink = getWatchUrl(video.id);
+      const trendBadge = renderTrendingBadgeHtml(video.id);
+
+      return `
+        <div class="glass-panel rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-6 relative bg-black min-h-[240px] sm:min-h-[380px] overflow-hidden flex flex-col justify-between">
+            <img
+              src="${escapeHtml(thumb)}"
+              alt="${title}"
+              onerror="this.src='${FALLBACK_THUMB}'"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#05060c] via-transparent to-black/35"></div>
+            ${trendBadge ? `<div class="absolute top-3.5 left-3.5 z-10">${trendBadge}</div>` : ""}
+          </div>
+
+          <div class="lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-3">
+                <div class="flex items-center gap-2">
+                  <span>🎬 Featured Post</span>
+                  ${trendBadge}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
+                    👁 ${views} Views
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold">
+                    🔓 ${unlocked} Unlocked
+                  </span>
+                </div>
+              </div>
+
+              <h1 class="text-xl sm:text-2xl font-extrabold text-white leading-snug mb-4">${title}</h1>
+
+              <!-- Step-by-Step Sinhala Guide with Emojis -->
+              <div class="rounded-2xl bg-softbg/85 border border-violet-400/25 p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed space-y-2.5">
+                <div class="font-extrabold text-sm text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-200 flex items-center gap-1.5">
+                  <span>✨</span>
+                  <span>වීඩියෝව ලබාගන්නා පිළිවෙල:</span>
+                </div>
+
+                <div class="flex items-start gap-2.5 rounded-xl bg-[#0d1021]/80 border border-white/5 px-3 py-2">
+                  <span class="shrink-0 w-6 h-6 rounded-lg bg-violet-500/25 border border-violet-400/40 text-violet-200 font-extrabold flex items-center justify-center text-xs">1</span>
+                  <div>🚀 පහත <b>Unlock &amp; Watch</b> බොත්තම ඔබා <b>Step 1 → Step 4</b> දක්වා පිළිවෙලින් click කරන්න.</div>
+                </div>
+
+                <div class="flex items-start gap-2.5 rounded-xl bg-[#0d1021]/80 border border-white/5 px-3 py-2">
+                  <span class="shrink-0 w-6 h-6 rounded-lg bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-extrabold flex items-center justify-center text-xs">2</span>
+                  <div>⏱️ සෑම Ad පිටුවකම අවම වශයෙන් <span class="text-cyan-300 font-bold">තත්පර 5ක් (5s)</span> රැඳී සිට නැවත site එකට එන්න.</div>
+                </div>
+
+                <div class="flex items-start gap-2.5 rounded-xl bg-rose-500/10 border border-rose-400/25 px-3 py-2">
+                  <span class="shrink-0 w-6 h-6 rounded-lg bg-rose-500/25 border border-rose-400/40 text-rose-200 font-extrabold flex items-center justify-center text-xs">3</span>
+                  <div>⚠️ තත්පර 5ට කලින් ඉක්මනින් back වුණොත් unlock නොවේ — warning එක ආවොත් <b>නැවත උත්සාහ කරන්න</b>!</div>
+                </div>
+
+                <div class="flex items-start gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3 py-2">
+                  <span class="shrink-0 w-6 h-6 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-extrabold flex items-center justify-center text-xs">4</span>
+                  <div>🎬 Steps 4 ම ඉවර වුණාම <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න!</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <button
+                type="button"
+                data-action="open"
+                data-id="${escapeHtml(video.id)}"
+                class="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
+              >
+                🔓 Unlock &amp; Watch (Start 4 Steps)
+              </button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  data-action="copy"
+                  data-url="${escapeHtml(watchLink)}"
+                  class="py-2.5 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-semibold transition cursor-pointer"
+                >
+                  📋 Copy Post Link
+                </button>
+                <a
+                  href="${escapeHtml(TELEGRAM_GROUP_URL)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-center py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-xs sm:text-sm text-indigo-200 font-semibold transition"
+                >
+                  📣 Join Hodamaewa
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRouteView() {
+      const watchedId = getWatchedIdFromHash();
+      const singlePage = document.getElementById("singlePostPage");
+      const homePage = document.getElementById("homeFeedPage");
+      const searchWrap = document.getElementById("searchWrap");
+      const postContainer = document.getElementById("singlePostContainer");
+      const keyBadge = document.getElementById("postPageKeyBadge");
+      const copyBtn = document.getElementById("copySinglePostUrlBtn");
+
+      if (!watchedId) {
+        lastViewedRouteId = null;
+        singlePage.classList.add("hidden");
+        homePage.classList.remove("hidden");
+        searchWrap.classList.remove("hidden");
+        postContainer.innerHTML = "";
+        showStatus("");
+        return;
+      }
+
+      homePage.classList.add("hidden");
+      searchWrap.classList.add("hidden");
+
+      if (!allVideos.length) {
+        singlePage.classList.add("hidden");
+        return;
+      }
+
+      const found = allVideos.find((v) => v.id === watchedId);
+      if (!found) {
+        singlePage.classList.add("hidden");
+        homePage.classList.remove("hidden");
+        showStatus("ඉල්ලූ Post එක සොයාගත නොහැක (Invalid or removed post link).", true);
+        return;
+      }
+
+      showStatus("");
+      keyBadge.textContent = `ID: ${found.id}`;
+      copyBtn.dataset.url = getWatchUrl(found.id);
+      postContainer.innerHTML = renderSinglePostDetailHtml(found);
+      singlePage.classList.remove("hidden");
+
+      if (lastViewedRouteId !== found.id) {
+        lastViewedRouteId = found.id;
+        incrementVideoViews(found);
+      }
+    }
+
+    function renderGrid() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const baseList = getSortedVideos(allVideos);
+      const filtered = q
+        ? baseList.filter((v) => String(v.title || "").toLowerCase().includes(q))
+        : baseList;
+
+      document.getElementById("totalCountBadge").textContent = `${allVideos.length} Videos`;
+      document.getElementById("filterInfo").textContent = q ? `${filtered.length} matching` : "";
+
+      const grid = document.getElementById("videoGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map((v, idx) => renderCardHtml(v, idx)).join("");
+    }
+
+    async function loadVideos() {
+      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
+      if (!cleanUrl.startsWith("https://")) {
+        showStatus("Invalid FIREBASE_DB_URL inside index.html.", true);
+        return;
+      }
+
+      showStatus("වීඩියෝ යාවත්කාලීන වෙමින් පවතී (Syncing)...");
+      try {
+        const res = await fetch(`${cleanUrl}/videos.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const list = [];
+        if (data && typeof data === "object") {
+          for (const [key, val] of Object.entries(data)) {
+            if (val && typeof val === "object" && val.title) {
+              list.push({ id: key, ...val });
+            }
+          }
+        }
+        allVideos = list;
+        trendingIds = computeTrendingSet(allVideos);
+
+        updateSummaryStats();
+        showStatus("");
+        renderGrid();
+        renderRouteView();
+      } catch (err) {
+        console.error(err);
+        showStatus("වීඩියෝ load කිරීමට නොහැකි විය. FIREBASE_DB_URL පරීක්ෂා කරන්න.", true);
+      }
+    }
+
+    function renderStepPills() {
+      const row = document.getElementById("stepPillsRow");
+      row.innerHTML = UNLOCK_STEPS.map((s, idx) => {
+        const done = idx < currentStepIndex;
+        const active = idx === currentStepIndex;
+        let stateClass = "step-num-idle ";
+        if (done) stateClass = "step-num-done ";
+        if (active) stateClass = "step-num-active ";
+        return `<div class="step-num-btn ${stateClass}">${idx + 1}</div>`;
+      }).join("");
+    }
+
+    function renderUnlockStepUI() {
+      const label = document.getElementById("stepLabelText");
+      const pct = document.getElementById("stepProgressPct");
+      const bar = document.getElementById("stepProgressBar");
+      const stepBox = document.getElementById("unlockStepBox");
+      const readyBox = document.getElementById("finalReadyBox");
+      const hint = document.getElementById("stepHintBox");
+      const btn = document.getElementById("unlockStepBtn");
+
+      renderStepPills();
+      const totalSteps = UNLOCK_STEPS.length;
+
+      if (currentStepIndex >= totalSteps) {
+        label.textContent = "සම්පූර්ණයි (4 of 4)";
+        pct.textContent = "100%";
+        bar.style.width = "100%";
+        stepBox.classList.add("hidden");
+        readyBox.classList.remove("hidden");
+        return;
+      }
+
+      const stepObj = UNLOCK_STEPS[currentStepIndex];
+      const progress = Math.round((currentStepIndex / totalSteps) * 100);
+      label.textContent = `${stepObj.label} of ${totalSteps}`;
+      pct.textContent = `${progress}%`;
+      bar.style.width = `${progress}%`;
+      hint.innerHTML = `
+        <div class="font-bold text-cyan-300 mb-1">📌 කරන්න ඕනේ දේ:</div>
+        <div>පහත <b>${escapeHtml(stepObj.label)}</b> බොත්තම ඔබා විවෘත වන Ad පිටුවේ අවම වශයෙන් <span class="text-white font-bold underline decoration-cyan-400">තත්පර ${REQUIRED_AD_SECONDS}ක් (${REQUIRED_AD_SECONDS}s)</span> රැඳී සිට නැවත මෙම පිටුවට පැමිණෙන්න.</div>
+      `;
+      btn.textContent = `🔓 ${stepObj.label} (තත්පර ${REQUIRED_AD_SECONDS}ක් රැඳෙන්න) →`;
+      stepBox.classList.remove("hidden");
+      readyBox.classList.add("hidden");
+    }
+
+    function verifyPendingAdReturn() {
+      if (pendingStepIndex === null || adOpenedAtMs === null) return;
+      if (document.hidden) return;
+
+      clearCountdownTimer();
+      const elapsedSec = (Date.now() - adOpenedAtMs) / 1000;
+      const stepObj = UNLOCK_STEPS[pendingStepIndex];
+
+      pendingStepIndex = null;
+      adOpenedAtMs = null;
+
+      if (!stepObj) return;
+
+      if (elapsedSec < REQUIRED_AD_SECONDS) {
+        const remaining = Math.max(1, Math.ceil(REQUIRED_AD_SECONDS - elapsedSec));
+        setModalNotice(
+          `⚠️ <b>අවවාදයයි!</b> ඔබ ඉතා ඉක්මනින් (තත්පර ${elapsedSec.toFixed(1)}කින්) ආපසු පැමිණ ඇත.<br/>` +
+          `<b>${escapeHtml(stepObj.label)}</b> Unlock වීමට නම් Ad පිටුවේ <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> වත් රැඳී සිටිය යුතුය (තව තත්පර ${remaining}ක් මදි). කරුණාකර <b>නැවත උත්සාහ කරන්න!</b>`,
+          "warning"
+        );
+        renderUnlockStepUI();
+        return;
+      }
+
+      setModalNotice(
+        `✅ <b>නියමයි!</b> ${escapeHtml(stepObj.label)} සාර්ථකව Unlock විය. ඊළඟ පියවරට යන්න.`,
+        "success"
+      );
+      currentStepIndex += 1;
+      renderUnlockStepUI();
+    }
+
+    function openVideoModal(id) {
+      const video = allVideos.find((v) => v.id === id);
+      if (!video) return;
+      activeVideo = video;
+      currentStepIndex = 0;
+      pendingStepIndex = null;
+      adOpenedAtMs = null;
+      clearCountdownTimer();
+      setModalNotice("");
+
+      document.getElementById("modalThumb").src = safeUrl(video.thumb_url, FALLBACK_THUMB);
+      document.getElementById("modalTitle").textContent = video.title || "Untitled Video";
+      document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(video.views)} Views`;
+      document.getElementById("modalUnlockedBadge").textContent = `🔓 ${formatNumber(video.unlocked)} Unlocked`;
+      document.getElementById("modalBotLink").href = getBotLink(video);
+      document.getElementById("modalCopyBtn").dataset.url = getWatchUrl(video.id);
+
+      renderUnlockStepUI();
+      const backdrop = document.getElementById("modalBackdrop");
+      const dialog = document.getElementById("modalDialog");
+      backdrop.classList.remove("hidden");
+      dialog.classList.remove("modal-pop");
+      void dialog.offsetWidth;
+      dialog.classList.add("modal-pop");
+    }
+
+    function closeVideoModal() {
+      activeVideo = null;
+      currentStepIndex = 0;
+      pendingStepIndex = null;
+      adOpenedAtMs = null;
+      clearCountdownTimer();
+      setModalNotice("");
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showStatus("ලින්ක් එක Copy විය!");
+        setTimeout(() => showStatus(""), 1800);
+      } catch {
+        prompt("Copy link:", text);
+      }
+    }
+
+    document.getElementById("unlockStepBtn").addEventListener("click", () => {
+      if (currentStepIndex >= UNLOCK_STEPS.length) return;
+      const stepObj = UNLOCK_STEPS[currentStepIndex];
+      const stepUrl = safeUrl(stepObj.url);
+
+      pendingStepIndex = currentStepIndex;
+      adOpenedAtMs = Date.now();
+      clearCountdownTimer();
+
+      setModalNotice(
+        `⏳ <b>${escapeHtml(stepObj.label)}</b> විවෘත විය — තව <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙම Tab එකට එන්න...`,
+        "info"
+      );
+
+      countdownInterval = setInterval(() => {
+        if (!adOpenedAtMs || pendingStepIndex === null) {
+          clearCountdownTimer();
+          return;
+        }
+        const elapsed = (Date.now() - adOpenedAtMs) / 1000;
+        const left = Math.max(0, Math.ceil(REQUIRED_AD_SECONDS - elapsed));
+        if (left > 0) {
+          setModalNotice(
+            `⏳ <b>${escapeHtml(stepObj.label)}</b> පරීක්ෂා වෙමින් පවතී — තව <b>තත්පර ${left}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙහි එන්න...`,
+            "info"
+          );
+        } else {
+          setModalNotice(
+            `✨ <b>තත්පර ${REQUIRED_AD_SECONDS} සම්පූර්ණයි!</b> දැන් මෙම Tab එකට පැමිණ ඊළඟ පියවරට යන්න.`,
+            "success"
+          );
+          clearCountdownTimer();
+        }
+      }, 400);
+
+      if (stepUrl) {
+        window.open(stepUrl, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    document.addEventListener("visibilitychange", verifyPendingAdReturn);
+    window.addEventListener("focus", verifyPendingAdReturn);
+
+    document.querySelectorAll(".sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentSort = btn.dataset.sort;
+        document.querySelectorAll(".sort-btn").forEach((b) => {
+          const active = b.dataset.sort === currentSort;
+          b.className = active
+            ? "sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
+            : "sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+        });
+        renderGrid();
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (btn) {
+        const action = btn.dataset.action;
+        if (action === "open") openVideoModal(btn.dataset.id);
+        if (action === "copy") copyText(btn.dataset.url);
+      }
+    });
+
+    document.getElementById("copySinglePostUrlBtn").addEventListener("click", (e) => {
+      copyText(e.currentTarget.dataset.url || window.location.href);
+    });
+
+    document.getElementById("joinHodamaewaBtn").href = TELEGRAM_GROUP_URL;
+    document.getElementById("enterVaultBtn").addEventListener("click", closeWelcomeModal);
+    document.getElementById("closeWelcomeBtn").addEventListener("click", closeWelcomeModal);
+    document.getElementById("openWelcomeBtn").addEventListener("click", openWelcomeModal);
+    document.getElementById("welcomeBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "welcomeBackdrop") closeWelcomeModal();
+    });
+
+    document.getElementById("modalCopyBtn").addEventListener("click", (e) => {
+      copyText(e.currentTarget.dataset.url || window.location.href);
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", closeVideoModal);
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeVideoModal();
+    });
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      window.location.hash = "#home";
+    });
+    document.getElementById("brandLogo").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+    });
+    document.getElementById("searchInput").addEventListener("input", renderGrid);
+    document.getElementById("refreshBtn").addEventListener("click", loadVideos);
+    window.addEventListener("hashchange", renderRouteView);
+
+    loadVideos();
+  </script>
+</body>
+</html>
