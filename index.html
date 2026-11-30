@@ -511,11 +511,13 @@
     const REQUIRED_AD_SECONDS = 5;
     const TRENDING_MIN_VIEWS = 10;
 
-    // Popunder & Social Bar configuration (Add more popunder script URLs in POPUNDER_AD_SCRIPTS if needed)
+    // Popunder, Social Bar & 3s Any-Click Ad configuration
     const POPUNDER_AD_SCRIPTS = [
       "https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"
     ];
     const SOCIAL_BAR_AD_SRC = "https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d";
+    const CLICK_AD_URL = "https://asiafilm.org/4/7d57dfa78084d05338da347b633828fe";
+    const CLICK_AD_COOLDOWN_MS = 3000; // Every 3 seconds on click anywhere
     const CLICK_BOOST_COOLDOWN_MS = 4500;
 
     const UNLOCK_STEPS = [
@@ -533,6 +535,7 @@
     let searchDebounceTimer = null;
     let socialBarBoosted = false;
     let lastPopunderBoostAt = 0;
+    let lastAnyClickAdAt = 0;
     let popunderRotateIndex = 0;
     let lastAutoOpenedKey = "";
 
@@ -565,11 +568,27 @@
       injectAdScript(src, "boost-popunder-script");
     }
 
+    function triggerEvery3SecClickAd() {
+      const target = safeUrl(CLICK_AD_URL);
+      if (!target) return;
+      const now = Date.now();
+      if (now - lastAnyClickAdAt < CLICK_AD_COOLDOWN_MS) return;
+
+      lastAnyClickAdAt = now;
+      try {
+        window.open(target, "_blank", "noopener,noreferrer");
+      } catch (err) {
+        console.warn("3s click ad open skipped:", err);
+      }
+    }
+
     function boostClickAdEngagement(targetEl) {
       if (!socialBarBoosted) {
         socialBarBoosted = true;
         injectAdScript(SOCIAL_BAR_AD_SRC, "boost-social-bar-script");
       }
+
+      triggerEvery3SecClickAd();
 
       const isInteractiveClick = Boolean(targetEl && targetEl.closest("a, button, input, .video-card, .sort-btn"));
       if (isInteractiveClick) {
@@ -1120,4 +1139,6 @@
   </script>
 </body>
 </html>
-```[cite: 3].
+```[cite: 3]
+
+මේක GitHub Pages වලට දාලා live test කරද්දී තත්පර 3ක cooldown එක හෝ button clicks එක්ක behavior එක තව tweak කරන්න ඕනේ නම් කියන්න.
