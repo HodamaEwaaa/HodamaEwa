@@ -385,53 +385,7 @@
       </div>
     </div>
 
-    <!-- Dedicated Single Post Page View (#watch=<id>) -->
-    <section id="singlePostPage" class="hidden">
-      <div class="glass-panel rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <a href="#home" class="text-slate-400 hover:text-cyan-300 font-semibold transition">🏠 Home</a>
-          <span class="text-slate-600">/</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-bold">
-            ✦ Post Page
-          </span>
-          <span id="postPageKeyBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-lg bg-softbg border border-violet-400/20 text-slate-300"></span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button
-            id="copySinglePostUrlBtn"
-            type="button"
-            class="text-xs px-3.5 py-2 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/25 text-violet-200 font-semibold transition cursor-pointer"
-          >
-            🔗 Copy Group Link
-          </button>
-          <button
-            id="backHomeBtn"
-            type="button"
-            class="text-xs px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-bold shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
-          >
-            ← All Videos
-          </button>
-        </div>
-      </div>
-
-      <div id="singlePostContainer" class="modal-pop"></div>
-
-      <!-- Post Page Box Banner (300x250) -->
-      <div class="mt-6 flex justify-center">
-        <div class="ad-slot-card">
-          <div
-            class="adsterra-banner-slot"
-            data-ad-key="f331a3ef46ae1deb5e8704dccdddb19e"
-            data-ad-width="300"
-            data-ad-height="250"
-            data-ad-src="https://dcengg.org/22/f331a3ef46ae1deb5e8704dccdddb19e"
-          ></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Feed View (#home) -->
+    <!-- Main Feed View -->
     <div id="homeFeedPage">
       <!-- Hero Strip + Total Views & Unlocked Summary -->
       <section class="glass-panel rounded-3xl p-5 sm:p-7 mb-7 relative overflow-hidden">
@@ -656,7 +610,6 @@
     let currentSort = "latest";
     let activeVideo = null;
     let currentStepIndex = 0;
-    let lastViewedRouteId = null;
     let nativeAdLoaded = false;
     let searchDebounceTimer = null;
     let socialBarBoosted = false;
@@ -681,13 +634,11 @@
     }
 
     function boostClickAdEngagement(targetEl) {
-      // Ensure Social Bar is active on user click
       if (!socialBarBoosted) {
         socialBarBoosted = true;
         injectAdScript(SOCIAL_BAR_AD_SRC, "boost-social-bar-script");
       }
 
-      // Re-arm Popunder script on real user clicks with a cooldown so clicks stay responsive
       const now = Date.now();
       const isInteractiveClick = Boolean(targetEl && targetEl.closest("a, button, input, .video-card"));
       if (isInteractiveClick && now - lastPopunderBoostAt > CLICK_BOOST_COOLDOWN_MS) {
@@ -805,9 +756,9 @@
       return `https://t.me/${encodeURIComponent(BOT_USERNAME)}`;
     }
 
-    function getWatchUrl(id) {
+    function getShareUrl(id) {
       const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}#watch=${encodeURIComponent(id)}`;
+      return `${base}#vid=${encodeURIComponent(id)}`;
     }
 
     function openWelcomeModal() {
@@ -919,7 +870,7 @@
       const title = escapeHtml(video.title || "Untitled Video");
       const views = formatNumber(video.views);
       const unlocked = formatNumber(video.unlocked);
-      const watchLink = getWatchUrl(video.id);
+      const shareLink = getShareUrl(video.id);
       const delayMs = Math.min(index * 35, 320);
       const trendBadge = renderTrendingBadgeHtml(video.id);
 
@@ -959,16 +910,18 @@
               <h3 class="font-bold text-sm sm:text-base text-white leading-snug line-clamp-2">${title}</h3>
             </div>
             <div class="flex items-center gap-2">
-              <a
-                href="${escapeHtml(watchLink)}"
-                class="btn-shimmer flex-1 text-center py-2.5 px-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-fuchsia-500/25 transition"
+              <button
+                type="button"
+                data-action="open"
+                data-id="${escapeHtml(video.id)}"
+                class="btn-shimmer flex-1 text-center py-2.5 px-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
               >
-                📄 Open Post
-              </a>
+                🔓 Unlock &amp; Watch
+              </button>
               <button
                 type="button"
                 data-action="copy"
-                data-url="${escapeHtml(watchLink)}"
+                data-url="${escapeHtml(shareLink)}"
                 class="py-2.5 px-3 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs text-slate-200 font-medium transition cursor-pointer"
               >
                 Copy Link
@@ -977,165 +930,6 @@
           </div>
         </article>
       `;
-    }
-
-    function getWatchedIdFromHash() {
-      const h = window.location.hash || "";
-      const match = h.match(/^#watch=(.+)$/);
-      return match ? decodeURIComponent(match[1]) : "";
-    }
-
-    function renderSinglePostDetailHtml(video) {
-      const thumb = safeUrl(video.thumb_url, FALLBACK_THUMB);
-      const title = escapeHtml(video.title || "Untitled Video");
-      const views = formatNumber(video.views);
-      const unlocked = formatNumber(video.unlocked);
-      const watchLink = getWatchUrl(video.id);
-      const trendBadge = renderTrendingBadgeHtml(video.id);
-
-      return `
-        <div class="glass-panel rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-6 relative bg-black min-h-[240px] sm:min-h-[380px] overflow-hidden flex flex-col justify-between">
-            <img
-              src="${escapeHtml(thumb)}"
-              alt="${title}"
-              decoding="async"
-              onerror="this.src='${FALLBACK_THUMB}'"
-              class="w-full h-full object-cover"
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#05060c] via-transparent to-black/35"></div>
-            ${trendBadge ? `<div class="absolute top-3.5 left-3.5 z-10">${trendBadge}</div>` : ""}
-          </div>
-
-          <div class="lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-6">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-3">
-                <div class="flex items-center gap-2">
-                  <span>🎬 Featured Post</span>
-                  ${trendBadge}
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
-                    👁 ${views} Views
-                  </span>
-                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold">
-                    🔓 ${unlocked} Unlocked
-                  </span>
-                </div>
-              </div>
-
-              <h1 class="text-xl sm:text-2xl font-extrabold text-white leading-snug mb-4">${title}</h1>
-
-              <!-- Step-by-Step Sinhala Guide with Emojis -->
-              <div class="rounded-2xl bg-softbg/85 border border-violet-400/25 p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed space-y-2.5">
-                <div class="font-extrabold text-sm text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-200 flex items-center gap-1.5">
-                  <span>✨</span>
-                  <span>වීඩියෝව ලබාගන්නා පිළිවෙල:</span>
-                </div>
-
-                <div class="flex items-start gap-2.5 rounded-xl bg-[#0d1021]/80 border border-white/5 px-3 py-2">
-                  <span class="shrink-0 w-6 h-6 rounded-lg bg-violet-500/25 border border-violet-400/40 text-violet-200 font-extrabold flex items-center justify-center text-xs">1</span>
-                  <div>🚀 පහත <b>Unlock &amp; Watch</b> බොත්තම ඔබා <b>Step 1 → Step 4</b> දක්වා පිළිවෙලින් click කරන්න.</div>
-                </div>
-
-                <div class="flex items-start gap-2.5 rounded-xl bg-[#0d1021]/80 border border-white/5 px-3 py-2">
-                  <span class="shrink-0 w-6 h-6 rounded-lg bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-extrabold flex items-center justify-center text-xs">2</span>
-                  <div>⏱️ සෑම Ad පිටුවකම අවම වශයෙන් <span class="text-cyan-300 font-bold">තත්පර 5ක් (5s)</span> රැඳී සිට නැවත site එකට එන්න.</div>
-                </div>
-
-                <div class="flex items-start gap-2.5 rounded-xl bg-rose-500/10 border border-rose-400/25 px-3 py-2">
-                  <span class="shrink-0 w-6 h-6 rounded-lg bg-rose-500/25 border border-rose-400/40 text-rose-200 font-extrabold flex items-center justify-center text-xs">3</span>
-                  <div>⚠️ තත්පර 5ට කලින් ඉක්මනින් back වුණොත් unlock නොවේ — warning එක ආවොත් <b>නැවත උත්සාහ කරන්න</b>!</div>
-                </div>
-
-                <div class="flex items-start gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3 py-2">
-                  <span class="shrink-0 w-6 h-6 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-extrabold flex items-center justify-center text-xs">4</span>
-                  <div>🎬 Steps 4 ම ඉවර වුණාම <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න!</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="space-y-2.5">
-              <button
-                type="button"
-                data-action="open"
-                data-id="${escapeHtml(video.id)}"
-                class="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
-              >
-                🔓 Unlock &amp; Watch (Start 4 Steps)
-              </button>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  data-action="copy"
-                  data-url="${escapeHtml(watchLink)}"
-                  class="py-2.5 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-semibold transition cursor-pointer"
-                >
-                  📋 Copy Post Link
-                </button>
-                <a
-                  href="${escapeHtml(TELEGRAM_GROUP_URL)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-center py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-xs sm:text-sm text-indigo-200 font-semibold transition"
-                >
-                  📣 Join Hodamaewa
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderRouteView() {
-      const watchedId = getWatchedIdFromHash();
-      const singlePage = document.getElementById("singlePostPage");
-      const homePage = document.getElementById("homeFeedPage");
-      const searchWrap = document.getElementById("searchWrap");
-      const postContainer = document.getElementById("singlePostContainer");
-      const keyBadge = document.getElementById("postPageKeyBadge");
-      const copyBtn = document.getElementById("copySinglePostUrlBtn");
-
-      if (!watchedId) {
-        lastViewedRouteId = null;
-        singlePage.classList.add("hidden");
-        homePage.classList.remove("hidden");
-        searchWrap.classList.remove("hidden");
-        postContainer.innerHTML = "";
-        showStatus("");
-        mountIsolatedBanners();
-        return;
-      }
-
-      homePage.classList.add("hidden");
-      searchWrap.classList.add("hidden");
-
-      if (!allVideos.length) {
-        singlePage.classList.add("hidden");
-        return;
-      }
-
-      const found = allVideos.find((v) => v.id === watchedId);
-      if (!found) {
-        singlePage.classList.add("hidden");
-        homePage.classList.remove("hidden");
-        showStatus("ඉල්ලූ Post එක සොයාගත නොහැක (Invalid or removed post link).", true);
-        mountIsolatedBanners();
-        return;
-      }
-
-      showStatus("");
-      keyBadge.textContent = `ID: ${found.id}`;
-      copyBtn.dataset.url = getWatchUrl(found.id);
-      postContainer.innerHTML = renderSinglePostDetailHtml(found);
-      singlePage.classList.remove("hidden");
-      mountIsolatedBanners();
-
-      if (lastViewedRouteId !== found.id) {
-        lastViewedRouteId = found.id;
-        incrementVideoViews(found);
-      }
     }
 
     function renderGrid() {
@@ -1188,7 +982,6 @@
         updateSummaryStats();
         showStatus("");
         renderGrid();
-        renderRouteView();
         mountIsolatedBanners();
       } catch (err) {
         console.error(err);
@@ -1291,9 +1084,11 @@
       document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(video.views)} Views`;
       document.getElementById("modalUnlockedBadge").textContent = `🔓 ${formatNumber(video.unlocked)} Unlocked`;
       document.getElementById("modalBotLink").href = getBotLink(video);
-      document.getElementById("modalCopyBtn").dataset.url = getWatchUrl(video.id);
+      document.getElementById("modalCopyBtn").dataset.url = getShareUrl(video.id);
 
+      incrementVideoViews(video);
       renderUnlockStepUI();
+
       const backdrop = document.getElementById("modalBackdrop");
       const dialog = document.getElementById("modalDialog");
       backdrop.classList.remove("hidden");
@@ -1406,10 +1201,6 @@
       }
     });
 
-    document.getElementById("copySinglePostUrlBtn").addEventListener("click", (e) => {
-      copyText(e.currentTarget.dataset.url || window.location.href);
-    });
-
     document.getElementById("joinHodamaewaBtn").href = TELEGRAM_GROUP_URL;
     document.getElementById("enterVaultBtn").addEventListener("click", closeWelcomeModal);
     document.getElementById("closeWelcomeBtn").addEventListener("click", closeWelcomeModal);
@@ -1425,9 +1216,6 @@
     document.getElementById("modalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "modalBackdrop") closeVideoModal();
     });
-    document.getElementById("backHomeBtn").addEventListener("click", () => {
-      window.location.hash = "#home";
-    });
     document.getElementById("brandLogo").addEventListener("click", () => {
       document.getElementById("searchInput").value = "";
     });
@@ -1436,7 +1224,6 @@
       searchDebounceTimer = setTimeout(renderGrid, 120);
     });
     document.getElementById("refreshBtn").addEventListener("click", loadVideos);
-    window.addEventListener("hashchange", renderRouteView);
 
     mountIsolatedBanners();
     loadVideos();
