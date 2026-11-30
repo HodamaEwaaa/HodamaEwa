@@ -2,7 +2,7 @@
 <html lang="si" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PhotoHub Vault — HD Video Stream</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,132 +29,125 @@
     };
   </script>
   <style>
-    html, body {
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
       background-color: #05060c;
       color: #f3f5ff;
       min-height: 100vh;
-      max-width: 100%;
       overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    button, a, .step-num-btn {
-      touch-action: manipulation;
-    }
-
-    /* Ambient Animated Background Orbs */
+    /* Smooth GPU Ambient Orbs (Low-lag) */
     .ambient-orb {
       position: fixed;
       border-radius: 9999px;
-      filter: blur(115px);
+      filter: blur(72px);
       pointer-events: none;
       z-index: 0;
-      opacity: 0.45;
-      animation: floatOrb 16s ease-in-out infinite alternate;
+      opacity: 0.34;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      animation: floatOrb 22s ease-in-out infinite alternate;
     }
     .orb-1 {
-      width: 360px;
-      height: 360px;
-      top: -100px;
-      left: -100px;
-      background: radial-gradient(circle, rgba(139, 92, 246, 0.42), transparent 70%);
-    }
-    .orb-2 {
-      width: 380px;
-      height: 380px;
-      top: 16%;
-      right: -120px;
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.32), transparent 70%);
-      animation-delay: -5s;
-    }
-    .orb-3 {
       width: 340px;
       height: 340px;
-      bottom: -110px;
-      left: 22%;
-      background: radial-gradient(circle, rgba(34, 211, 238, 0.24), transparent 70%);
-      animation-delay: -9s;
+      top: -90px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.36), transparent 70%);
+    }
+    .orb-2 {
+      width: 360px;
+      height: 360px;
+      top: 16%;
+      right: -100px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.26), transparent 70%);
+      animation-delay: -7s;
+    }
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      bottom: -90px;
+      left: 30%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.2), transparent 70%);
+      animation-delay: -12s;
+    }
+
+    @media (max-width: 640px) {
+      .ambient-orb {
+        opacity: 0.2;
+        filter: blur(56px);
+      }
     }
 
     @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(24px, -20px) scale(1.06); }
-      100% { transform: translate(-18px, 22px) scale(0.96); }
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(24px, -18px, 0) scale(1.05); }
     }
 
-    /* Glass Panels */
+    /* Clean Glass Panels */
     .glass-panel {
-      background: rgba(13, 16, 33, 0.88);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(13, 16, 33, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(167, 139, 250, 0.16);
+      box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.75);
     }
 
-    /* Trending Badge Glow */
+    /* Trending Badge */
     .trending-badge {
       background: linear-gradient(135deg, #f97316, #ec4899);
-      box-shadow: 0 6px 20px -2px rgba(236, 72, 153, 0.6);
-      animation: trendPulse 2.2s ease-in-out infinite;
-    }
-    @keyframes trendPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
+      box-shadow: 0 4px 14px -2px rgba(236, 72, 153, 0.5);
     }
 
-    /* Video Card + Hover Glow + Sheen + Entrance Animation */
+    /* Smooth Video Card (GPU transform/opacity only) */
     .video-card {
       position: relative;
-      background: linear-gradient(180deg, rgba(19, 24, 48, 0.95) 0%, rgba(10, 13, 27, 0.99) 100%);
-      border: 1px solid rgba(167, 139, 250, 0.15);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+      background: linear-gradient(180deg, rgba(19, 24, 48, 0.96) 0%, rgba(10, 13, 27, 0.99) 100%);
+      border: 1px solid rgba(167, 139, 250, 0.16);
+      will-change: transform, opacity;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
       opacity: 0;
-      transform: translateY(16px);
-      animation: cardFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform: translate3d(0, 12px, 0);
+      animation: cardFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .video-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.05) 50%, transparent 65%);
-      transform: translateX(-120%);
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      z-index: 2;
-    }
-    .video-card:hover::before {
-      transform: translateX(120%);
-    }
+
     @media (hover: hover) {
       .video-card:hover {
-        transform: translateY(-6px);
-        border-color: rgba(236, 72, 153, 0.58);
-        box-shadow: 0 24px 48px -14px rgba(139, 92, 246, 0.36), 0 0 0 1px rgba(34, 211, 238, 0.24);
+        transform: translate3d(0, -5px, 0);
+        border-color: rgba(236, 72, 153, 0.52);
+        box-shadow: 0 18px 34px -14px rgba(139, 92, 246, 0.32);
       }
       .video-card:hover .thumb-img {
-        transform: scale(1.07);
+        transform: scale3d(1.05, 1.05, 1);
       }
       .video-card:hover .play-pill {
         opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
+        transform: translate3d(-50%, -50%, 0) scale(1);
       }
     }
+
     .thumb-img {
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .play-pill {
-      opacity: 0.92;
-      transform: translate(-50%, -50%) scale(0.92);
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale(0.86);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes cardFadeUp {
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
       }
     }
 
-    /* Shimmer Button Effect */
+    /* Subtle Button Sheen */
     .btn-shimmer {
       position: relative;
       overflow: hidden;
@@ -164,61 +157,60 @@
       position: absolute;
       top: 0;
       left: -120%;
-      width: 60%;
+      width: 55%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
       transform: skewX(-20deg);
-      animation: shimmerSweep 3.2s infinite;
+      animation: shimmerSweep 4.5s infinite;
     }
     @keyframes shimmerSweep {
-      0%, 55% { left: -120%; }
+      0%, 68% { left: -120%; }
       100% { left: 160%; }
     }
 
-    /* Page Pop-in & Warning Shake */
-    .page-pop {
-      animation: pagePopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    /* Modal Pop-in & Warning Shake */
+    .modal-pop {
+      animation: modalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes pagePopIn {
+    @keyframes modalPopIn {
       from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: scale(0.96) translate3d(0, 10px, 0);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: scale(1) translate3d(0, 0, 0);
       }
     }
 
     .shake-warn {
-      animation: shakeBox 0.42s ease-in-out;
+      animation: shakeBox 0.36s ease-in-out;
     }
     @keyframes shakeBox {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
     }
 
     /* Numbered Step Squares (1 2 3 4) */
     .step-num-btn {
-      width: 50px;
-      height: 50px;
+      width: 44px;
+      height: 44px;
       border-radius: 14px;
       font-weight: 800;
       font-size: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.22s ease;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
     }
     .step-num-active {
       background: linear-gradient(135deg, #8b5cf6, #7c3aed);
       color: #ffffff;
-      box-shadow: 0 8px 22px -4px rgba(139, 92, 246, 0.65);
+      box-shadow: 0 6px 18px -4px rgba(139, 92, 246, 0.55);
       border: 1px solid rgba(196, 181, 253, 0.45);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
     .step-num-done {
       background: rgba(16, 185, 129, 0.18);
@@ -233,9 +225,9 @@
 
     .ad-slot-card {
       background: rgba(13, 16, 33, 0.78);
-      border: 1px solid rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.14);
       border-radius: 18px;
-      padding: 8px;
+      padding: 10px;
       max-width: 100%;
       overflow-x: auto;
     }
@@ -255,36 +247,36 @@
   <div class="ambient-orb orb-3"></div>
 
   <!-- Welcome Modal (Shown on Visit) -->
-  <div id="welcomeBackdrop" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
-    <div id="welcomeDialog" class="page-pop relative max-w-lg w-full rounded-3xl p-5 sm:p-8 my-auto bg-gradient-to-b from-[#13172c] via-[#0e1224] to-[#0a0d1b] border border-violet-400/20 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] text-center">
+  <div id="welcomeBackdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="welcomeDialog" class="modal-pop relative max-w-lg w-full rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-[#13172c] via-[#0e1224] to-[#0a0d1b] border border-violet-400/25 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] text-center">
       <button
         id="closeWelcomeBtn"
         type="button"
         aria-label="Close Welcome"
-        class="absolute top-3.5 right-3.5 w-10 h-10 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xl transition cursor-pointer"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-lg transition cursor-pointer"
       >
         &times;
       </button>
 
-      <div class="mx-auto mb-3.5 w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/25 via-fuchsia-500/20 to-amber-400/20 border border-violet-400/30 flex items-center justify-center text-2xl shadow-lg shadow-violet-500/15 animate-bounce">
+      <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/25 via-fuchsia-500/20 to-amber-400/20 border border-violet-400/30 flex items-center justify-center text-2xl shadow-lg shadow-violet-500/15">
         👋
       </div>
 
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-[11px] font-bold tracking-wider uppercase text-violet-200 mb-2.5">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-[11px] font-bold tracking-wider uppercase text-violet-200 mb-3">
         <span>PHOTOHUB VAULT</span>
         <span class="text-violet-400">•</span>
         <span>INSTANT ACCESS</span>
       </div>
 
-      <h2 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight mb-2">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-2">
         Welcome! <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-fuchsia-200 to-cyan-200">සාදරයෙන් පිළිගන්නවා!</span>
       </h2>
 
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mx-auto mb-3.5">
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mx-auto mb-4">
         Explore trending posts, complete the quick <span class="text-cyan-300 font-semibold">5s</span> steps to unlock, and get your videos directly in Telegram!
       </p>
 
-      <div class="rounded-2xl bg-[#161b33]/90 border border-white/10 px-3.5 py-3 text-xs sm:text-[13px] text-slate-200 leading-relaxed mb-5">
+      <div class="rounded-2xl bg-[#161b33]/90 border border-white/10 px-4 py-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed mb-6">
         Trending posts බලන්න, තත්පර <span class="text-cyan-300 font-bold">5ක</span> steps සම්පූර්ණ කර unlock කරන්න — අලුත්ම updates සඳහා අපේ <span class="font-bold text-white">Hodamaewa</span> Telegram group එකටත් join වෙන්න!
       </div>
 
@@ -292,7 +284,7 @@
         <button
           id="enterVaultBtn"
           type="button"
-          class="btn-shimmer py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-red-500 to-orange-500 hover:brightness-110 active:scale-[0.98] font-extrabold text-sm text-white shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
+          class="btn-shimmer py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-red-500 to-orange-500 hover:brightness-110 active:scale-[0.98] font-extrabold text-sm text-white shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
         >
           <span>🔥</span>
           <span>Enter Vault</span>
@@ -302,7 +294,7 @@
           href="https://t.me/Hodamaewa"
           target="_blank"
           rel="noopener noreferrer"
-          class="py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 hover:brightness-110 active:scale-[0.98] font-extrabold text-sm text-white shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2 transition"
+          class="py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 hover:brightness-110 active:scale-[0.98] font-extrabold text-sm text-white shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2 transition"
         >
           <span>📣</span>
           <span>Join Hodamaewa</span>
@@ -313,25 +305,35 @@
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 glass-panel border-b border-violet-400/15">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-      <a href="#home" id="brandLogo" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 flex items-center justify-center font-black text-white shadow-lg shadow-violet-500/30 group-hover:scale-105 group-hover:rotate-3 transition">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="#home" id="brandLogo" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 flex items-center justify-center font-black text-white shadow-lg shadow-violet-500/30 group-hover:scale-105 transition">
           PH
         </div>
         <div>
-          <div class="font-extrabold text-sm sm:text-lg tracking-tight group-hover:text-fuchsia-300 transition">
+          <div class="font-extrabold text-base sm:text-lg tracking-tight group-hover:text-fuchsia-300 transition">
             PhotoHub <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300">Vault</span>
           </div>
-          <div class="text-[10px] sm:text-[11px] text-slate-400">Instant Telegram Delivery</div>
+          <div class="text-[11px] text-slate-400">Instant Telegram Delivery</div>
         </div>
       </a>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 text-xs">
+      <div id="searchWrap" class="flex-1 max-w-md min-w-[210px] relative">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="වීඩියෝ සොයන්න (Search videos)..."
+          class="w-full pl-4 pr-9 py-2 rounded-xl bg-softbg/90 border border-violet-400/20 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-500/20 transition"
+        />
+        <span class="absolute right-3 top-2.5 text-slate-400 text-xs">⌕</span>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
         <a
           href="https://t.me/Hodamaewa"
           target="_blank"
           rel="noopener noreferrer"
-          class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 font-semibold transition"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 font-semibold transition"
         >
           <span>📣</span>
           <span>Hodamaewa</span>
@@ -339,41 +341,40 @@
         <button
           id="openWelcomeBtn"
           type="button"
-          class="px-2.5 sm:px-3 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-violet-200 font-semibold transition cursor-pointer"
+          class="px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-violet-200 font-semibold transition cursor-pointer"
         >
           👋 Welcome
         </button>
-        <span id="totalCountBadge" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-softbg border border-violet-400/20 text-slate-200 font-medium">
+        <span id="totalCountBadge" class="px-3 py-1.5 rounded-xl bg-softbg border border-violet-400/20 text-slate-200 font-medium">
           0 Videos
         </span>
         <button
           id="refreshBtn"
           type="button"
-          class="px-3 py-2 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-slate-100 font-medium transition active:scale-95 cursor-pointer"
+          class="px-3.5 py-1.5 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-slate-100 font-medium transition active:scale-95 cursor-pointer"
         >
           ↻ Sync
         </button>
       </div>
-
-      <div id="searchWrap" class="w-full order-3 md:order-2 md:flex-1 md:max-w-md md:w-auto relative">
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="වීඩියෝ සොයන්න (Search videos)..."
-          class="w-full pl-4 pr-10 py-2.5 rounded-xl bg-softbg/95 border border-violet-400/20 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-500/20 transition"
-        />
-        <span class="absolute right-3.5 top-3 text-slate-400 text-xs pointer-events-none">⌕</span>
-      </div>
     </div>
   </header>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-4 py-5 sm:py-7">
+  <main class="relative z-10 max-w-7xl mx-auto px-4 py-7">
     <!-- Toast / Status Message -->
-    <div id="statusBox" class="hidden mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm border"></div>
+    <div id="statusBox" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm border"></div>
 
-    <!-- Top Banner Slot (320x50) -->
-    <div class="mb-5 sm:mb-6 flex justify-center">
-      <div class="ad-slot-card">
+    <!-- Top Leaderboard Banner Slot (728x90 Desktop / 320x50 Mobile) -->
+    <div class="mb-6 flex flex-col items-center justify-center gap-2">
+      <div class="hidden md:flex ad-slot-card justify-center">
+        <div
+          class="adsterra-banner-slot"
+          data-ad-key="0bd78c6bdccfe4092413d6062c34c439"
+          data-ad-width="728"
+          data-ad-height="90"
+          data-ad-src="https://dcengg.org/22/0bd78c6bdccfe4092413d6062c34c439"
+        ></div>
+      </div>
+      <div class="flex md:hidden ad-slot-card justify-center">
         <div
           class="adsterra-banner-slot"
           data-ad-key="350c4cff10d0f04a13cdb31d50637012"
@@ -384,150 +385,63 @@
       </div>
     </div>
 
-    <!-- PAGE 2: Dedicated Single Post Page View (#watch=<id>) -->
-    <section id="singlePostPage" class="hidden page-pop">
-      <div class="glass-panel rounded-2xl px-3.5 sm:px-4 py-3 mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2.5">
+    <!-- Dedicated Single Post Page View (#watch=<id>) -->
+    <section id="singlePostPage" class="hidden">
+      <div class="glass-panel rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <a href="#home" class="text-slate-300 hover:text-cyan-300 font-semibold py-1 transition">🏠 Home</a>
+          <a href="#home" class="text-slate-400 hover:text-cyan-300 font-semibold transition">🏠 Home</a>
           <span class="text-slate-600">/</span>
-          <span class="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-bold">
+          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-bold">
             ✦ Post Page
           </span>
-          <span id="postPageKeyBadge" class="hidden sm:inline-block text-[11px] font-mono px-2.5 py-1 rounded-lg bg-softbg border border-violet-400/20 text-slate-300"></span>
+          <span id="postPageKeyBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-lg bg-softbg border border-violet-400/20 text-slate-300"></span>
         </div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <div class="flex items-center gap-2">
           <button
             id="copySinglePostUrlBtn"
             type="button"
-            class="flex-1 sm:flex-initial text-xs px-3.5 py-2.5 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/25 text-violet-200 font-semibold transition cursor-pointer"
+            class="text-xs px-3.5 py-2 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/25 text-violet-200 font-semibold transition cursor-pointer"
           >
-            🔗 Copy Link
+            🔗 Copy Group Link
           </button>
-          <a
-            href="#home"
-            class="flex-1 sm:flex-initial text-center text-xs px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-bold shadow-md shadow-fuchsia-500/25 transition"
+          <button
+            id="backHomeBtn"
+            type="button"
+            class="text-xs px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-bold shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
           >
             ← All Videos
-          </a>
+          </button>
         </div>
       </div>
 
-      <div id="singlePostContainer"></div>
-    </section>
+      <div id="singlePostContainer" class="modal-pop"></div>
 
-    <!-- PAGE 3: Dedicated 4-Step Unlock Page View (#unlock=<id>) -->
-    <section id="unlockPage" class="hidden page-pop max-w-xl mx-auto">
-      <div class="glass-panel rounded-2xl px-3.5 sm:px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <a href="#home" class="text-slate-300 hover:text-cyan-300 font-semibold py-1 transition">🏠 Home</a>
-          <span class="text-slate-600">/</span>
-          <a id="unlockBackToPostLink" href="#home" class="text-fuchsia-300 hover:text-fuchsia-200 font-semibold py-1 transition">📄 Post</a>
-          <span class="text-slate-600">/</span>
-          <span class="px-2.5 py-1 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200 font-bold">
-            🔓 Unlock Page
-          </span>
-        </div>
-
-        <button
-          id="unlockPageCloseBtn"
-          type="button"
-          aria-label="Back to Post"
-          class="w-9 h-9 rounded-xl bg-softbg hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-lg transition cursor-pointer"
-        >
-          &times;
-        </button>
-      </div>
-
-      <div class="glass-panel rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl">
-        <div class="aspect-video bg-black relative overflow-hidden">
-          <img id="unlockPageThumb" src="" alt="" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0d1021] via-transparent to-black/35"></div>
-        </div>
-
-        <div class="p-4 sm:p-6 pt-4">
-          <h1 id="unlockPageTitle" class="text-base sm:text-xl font-extrabold text-white leading-snug mb-2.5"></h1>
-
-          <div class="flex items-center gap-2 text-xs mb-4">
-            <span id="unlockPageViewsBadge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
-              👁 0 Views
-            </span>
-            <span id="unlockPageUnlockedBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold">
-              🔓 0 Unlocked
-            </span>
-          </div>
-
-          <!-- Numbered Step Squares (1 2 3 4) -->
-          <div id="stepPillsRow" class="flex items-center justify-center gap-2.5 mb-3.5"></div>
-
-          <!-- Step Progress Bar -->
-          <div class="mb-4">
-            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-              <span id="stepLabelText">Unlock 1 of 4</span>
-              <span id="stepProgressPct" class="font-semibold text-cyan-300">0%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-softbg overflow-hidden border border-violet-400/20">
-              <div id="stepProgressBar" class="h-full w-0 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 transition-all duration-500"></div>
-            </div>
-          </div>
-
-          <!-- Sinhala Warning / Live Countdown Box -->
-          <div id="unlockWarningBox" class="hidden mb-3.5 rounded-2xl px-3.5 py-3 text-xs sm:text-[13px] border leading-relaxed"></div>
-
-          <!-- Steps 1 to 4 Box -->
-          <div id="unlockStepBox">
-            <div id="stepHintBox" class="mb-4 rounded-2xl bg-softbg/85 border border-violet-400/20 p-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></div>
-            <button
-              id="unlockStepBtn"
-              type="button"
-              class="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] font-extrabold text-sm text-white shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
-            >
-              🔓 Unlock 1 (තත්පර 5ක් රැඳෙන්න) →
-            </button>
-          </div>
-
-          <!-- Final Ready Box -> Direct Telegram Bot Link -->
-          <div id="finalReadyBox" class="hidden">
-            <div class="mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-3.5 text-xs sm:text-[13px] text-emerald-200 leading-relaxed">
-              🎉 <b>සාර්ථකයි!</b> පියවර 4 ම සම්පූර්ණයි. දැන් පහත Telegram Link / Button එක ඔබා <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න.
-            </div>
-            <div class="mb-3 rounded-xl bg-softbg/90 border border-cyan-400/25 px-3 py-2 text-[11px] sm:text-xs text-cyan-200 break-all">
-              🔗 Telegram Link: <a id="telegramDirectTextLink" href="#" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-white"></a>
-            </div>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <a
-                id="unlockTelegramBtn"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-shimmer flex-1 text-center py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 font-extrabold text-sm text-white shadow-lg shadow-emerald-500/25 transition"
-              >
-                ✈️ Open Telegram (NOTIFYPhotohub_BOT)
-              </a>
-              <button
-                id="unlockCopyBotLinkBtn"
-                type="button"
-                class="py-3 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-medium transition cursor-pointer"
-              >
-                Copy Link
-              </button>
-            </div>
-          </div>
+      <!-- Post Page Box Banner (300x250) -->
+      <div class="mt-6 flex justify-center">
+        <div class="ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="f331a3ef46ae1deb5e8704dccdddb19e"
+            data-ad-width="300"
+            data-ad-height="250"
+            data-ad-src="https://dcengg.org/22/f331a3ef46ae1deb5e8704dccdddb19e"
+          ></div>
         </div>
       </div>
     </section>
 
-    <!-- PAGE 1: Main Feed View (#home) -->
-    <div id="homeFeedPage" class="page-pop">
+    <!-- Main Feed View (#home) -->
+    <div id="homeFeedPage">
       <!-- Hero Strip + Total Views & Unlocked Summary -->
-      <section class="glass-panel rounded-3xl p-4 sm:p-7 mb-6 sm:mb-7 relative overflow-hidden">
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+      <section class="glass-panel rounded-3xl p-5 sm:p-7 mb-7 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/30 mb-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/30 mb-2.5">
               <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
               EXCLUSIVE VAULT
             </span>
-            <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Watch &amp; Unlock <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300">Featured Clips</span>
             </h1>
             <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl leading-relaxed">
@@ -535,26 +449,26 @@
             </p>
           </div>
 
-          <div class="flex flex-col gap-2.5 sm:gap-3">
-            <div class="grid grid-cols-2 gap-2">
-              <div class="px-3.5 py-2.5 rounded-2xl bg-softbg/95 border border-cyan-400/25">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center gap-2">
+              <div class="px-3.5 py-2 rounded-2xl bg-softbg/90 border border-cyan-400/25 hover:border-cyan-400/50 transition">
                 <div class="text-[10px] uppercase tracking-wider text-slate-400">Total Views</div>
                 <div id="totalViewsStat" class="text-sm sm:text-base font-extrabold text-cyan-300">0</div>
               </div>
-              <div class="px-3.5 py-2.5 rounded-2xl bg-softbg/95 border border-emerald-400/25">
+              <div class="px-3.5 py-2 rounded-2xl bg-softbg/90 border border-emerald-400/25 hover:border-emerald-400/50 transition">
                 <div class="text-[10px] uppercase tracking-wider text-slate-400">Total Unlocked</div>
                 <div id="totalUnlockedStat" class="text-sm sm:text-base font-extrabold text-emerald-300">0</div>
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-1 bg-softbg/90 p-1 rounded-2xl border border-violet-400/20">
-              <button data-sort="latest" class="sort-btn py-2 px-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25 transition cursor-pointer">
+            <div class="flex flex-wrap items-center gap-1.5 bg-softbg/85 p-1 rounded-2xl border border-violet-400/20 self-start sm:self-auto">
+              <button data-sort="latest" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25 transition cursor-pointer">
                 Latest
               </button>
-              <button data-sort="views" class="sort-btn py-2 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+              <button data-sort="views" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
                 Top Views
               </button>
-              <button data-sort="unlocked" class="sort-btn py-2 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+              <button data-sort="unlocked" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
                 Most Unlocked
               </button>
             </div>
@@ -563,7 +477,7 @@
       </section>
 
       <!-- Mid Banner Slot (468x60) -->
-      <div class="mb-5 sm:mb-6 flex justify-center">
+      <div class="mb-6 flex justify-center">
         <div class="ad-slot-card">
           <div
             class="adsterra-banner-slot"
@@ -577,30 +491,144 @@
 
       <!-- Video Grid -->
       <section>
-        <div class="flex items-center justify-between mb-3.5 sm:mb-4">
-          <h2 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold tracking-tight flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
             Video Feed
           </h2>
           <span id="filterInfo" class="text-xs text-slate-400"></span>
         </div>
-        <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
-        <div id="emptyState" class="hidden glass-panel rounded-2xl text-center py-14 px-4 text-slate-400 text-sm">
+        <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="emptyState" class="hidden glass-panel rounded-2xl text-center py-16 px-4 text-slate-400">
           No videos match your search right now.
         </div>
       </section>
 
       <!-- Native Banner Slot -->
-      <section class="mt-7 sm:mt-8 glass-panel rounded-2xl p-3 sm:p-4 border border-violet-400/15">
-        <script async fetchpriority="high" data-cfasync="false" src="https://dcengg.org/21/05e9a18f0d51cd5d1c0a7e90d6cccbe6"></script>
+      <section id="nativeAdSection" class="mt-8 glass-panel rounded-2xl p-4 border border-violet-400/15">
         <div id="container-05e9a18f0d51cd5d1c0a7e90d6cccbe6"></div>
+      </section>
+
+      <!-- Lower Banners Showcase (300x250 + Desktop Skyscrapers 160x600 & 160x300) -->
+      <section id="lowerBannersSection" class="mt-7 flex flex-wrap items-start justify-center gap-4">
+        <div class="ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="f331a3ef46ae1deb5e8704dccdddb19e"
+            data-ad-width="300"
+            data-ad-height="250"
+            data-ad-src="https://dcengg.org/22/f331a3ef46ae1deb5e8704dccdddb19e"
+          ></div>
+        </div>
+
+        <div class="hidden lg:block ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="f354bc8bce40838e097b33ec03562c80"
+            data-ad-width="160"
+            data-ad-height="600"
+            data-ad-src="https://dcengg.org/22/f354bc8bce40838e097b33ec03562c80"
+          ></div>
+        </div>
+
+        <div class="hidden sm:block ad-slot-card">
+          <div
+            class="adsterra-banner-slot"
+            data-ad-key="5b0d628724882aa9d3bb05dbdf4ca71c"
+            data-ad-width="160"
+            data-ad-height="300"
+            data-ad-src="https://dcengg.org/22/5b0d628724882aa9d3bb05dbdf4ca71c"
+          ></div>
+        </div>
       </section>
     </div>
   </main>
 
-  <!-- Adsterra Popunder & Social Bars -->
+  <!-- 4-Step Unlock Modal -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modalDialog" class="modal-pop glass-panel max-w-md w-full rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl">
+      <div class="aspect-video bg-black relative overflow-hidden">
+        <img id="modalThumb" src="" alt="" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0d1021] via-transparent to-black/35"></div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 hover:bg-fuchsia-600 text-white flex items-center justify-center text-lg transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="p-6 pt-4">
+        <h3 id="modalTitle" class="text-lg font-bold leading-snug mb-2.5"></h3>
+
+        <div class="flex items-center gap-2 text-xs mb-4">
+          <span id="modalViewsBadge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
+            👁 0 Views
+          </span>
+          <span id="modalUnlockedBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold">
+            🔓 0 Unlocked
+          </span>
+        </div>
+
+        <!-- Numbered Step Buttons (1 2 3 4) -->
+        <div id="stepPillsRow" class="flex items-center justify-center gap-2.5 mb-3.5"></div>
+
+        <!-- Step Progress Bar -->
+        <div class="mb-4">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+            <span id="stepLabelText">Unlock 1 of 4</span>
+            <span id="stepProgressPct" class="font-semibold text-cyan-300">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-softbg overflow-hidden border border-violet-400/20">
+            <div id="stepProgressBar" class="h-full w-0 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <!-- Sinhala Warning / Live Countdown Box -->
+        <div id="unlockWarningBox" class="hidden mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border leading-relaxed"></div>
+
+        <!-- Steps 1 to 4 Box -->
+        <div id="unlockStepBox">
+          <div id="stepHintBox" class="mb-4 rounded-2xl bg-softbg/80 border border-violet-400/20 p-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></div>
+          <button
+            id="unlockStepBtn"
+            type="button"
+            class="btn-shimmer w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] font-extrabold text-sm text-white shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
+          >
+            🔓 Unlock 1 →
+          </button>
+        </div>
+
+        <!-- Final Ready Box -->
+        <div id="finalReadyBox" class="hidden">
+          <div class="mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-3.5 text-xs sm:text-[13px] text-emerald-200 leading-relaxed">
+            🎉 <b>සාර්ථකයි!</b> පියවර 4 ම සම්පූර්ණයි. දැන් පහත බොත්තම ඔබා <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න.
+          </div>
+          <div class="flex items-center gap-2.5">
+            <a
+              id="modalBotLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-shimmer flex-1 text-center py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 font-extrabold text-sm text-white shadow-lg shadow-emerald-500/25 transition"
+            >
+              Open NOTIFYPhotohub_BOT
+            </a>
+            <button
+              id="modalCopyBtn"
+              type="button"
+              class="py-3 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-medium transition cursor-pointer"
+            >
+              Copy Link
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adsterra Popunder & Social Bar -->
   <script data-cfasync="false" src="https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"></script>
-  <script data-cfasync="false" src="https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d"></script>
   <script data-cfasync="false" src="https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d"></script>
 
   <script>
@@ -610,11 +638,6 @@
     const FALLBACK_THUMB = "https://via.placeholder.com/640x360/0d1021/a78bfa?text=PhotoHub+Vault";
     const REQUIRED_AD_SECONDS = 5;
     const TRENDING_MIN_VIEWS = 10;
-
-    // Click-trigger ad fallback (uses Popunder URL by default)
-    const CLICK_AD_URL = "https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e";
-    const CLICK_AD_EVERY_N_CLICKS = 2;
-    const CLICK_AD_COOLDOWN_MS = 12000;
 
     const UNLOCK_STEPS = [
       { label: "Unlock 1", url: "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6" },
@@ -626,78 +649,66 @@
     let allVideos = [];
     let trendingIds = new Set();
     let currentSort = "latest";
-    let activeUnlockVideoId = null;
+    let activeVideo = null;
     let currentStepIndex = 0;
-    let lastViewedPostId = null;
+    let lastViewedRouteId = null;
+    let nativeAdLoaded = false;
+    let searchDebounceTimer = null;
 
     // Per-step 5s ad return tracking
     let pendingStepIndex = null;
     let adOpenedAtMs = null;
     let countdownInterval = null;
 
-    // Click ad state
-    let clickAdCounter = 0;
-    let lastClickAdAtMs = 0;
+    function mountIsolatedBanners() {
+      const slots = document.querySelectorAll(".adsterra-banner-slot");
+      slots.forEach((slot) => {
+        if (slot.dataset.mounted === "1") return;
+        const rect = slot.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
 
-    // Sequential banner queue so atOptions never collide
-    let isMountingBanners = false;
-
-    function mountSingleBannerSlot(slot) {
-      return new Promise((resolve) => {
         const key = slot.dataset.adKey;
         const width = Number(slot.dataset.adWidth || 300);
         const height = Number(slot.dataset.adHeight || 250);
         const src = slot.dataset.adSrc;
-        if (!key || !src) {
-          resolve();
-          return;
-        }
+        if (!key || !src) return;
 
         slot.dataset.mounted = "1";
-        slot.style.minWidth = `${Math.min(width, slot.parentElement?.clientWidth || width)}px`;
-        slot.style.minHeight = `${height}px`;
+        const iframe = document.createElement("iframe");
+        iframe.width = String(width);
+        iframe.height = String(height);
+        iframe.loading = "lazy";
+        iframe.style.width = `${width}px`;
+        iframe.style.height = `${height}px`;
+        iframe.style.border = "0";
+        iframe.style.overflow = "hidden";
+        iframe.style.display = "block";
+        iframe.setAttribute("scrolling", "no");
+        iframe.setAttribute("frameborder", "0");
+
+        const docContent = `<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body><script>atOptions={'key':'${key}','format':'iframe','height':${height},'width':${width},'params':{}};<\/script><script data-cfasync="false" src="${src}"><\/script></body></html>`;
         slot.innerHTML = "";
+        slot.appendChild(iframe);
 
-        const optScript = document.createElement("script");
-        optScript.type = "text/javascript";
-        optScript.text = `atOptions = { 'key' : '${key}', 'format' : 'iframe', 'height' : ${height}, 'width' : ${width}, 'params' : {} };`;
-
-        const adScript = document.createElement("script");
-        adScript.type = "text/javascript";
-        adScript.setAttribute("data-cfasync", "false");
-        adScript.src = src;
-
-        let settled = false;
-        const finish = () => {
-          if (settled) return;
-          settled = true;
-          setTimeout(resolve, 180);
-        };
-
-        adScript.onload = finish;
-        adScript.onerror = finish;
-        setTimeout(finish, 1800);
-
-        slot.appendChild(optScript);
-        slot.appendChild(adScript);
+        const frameDoc = iframe.contentWindow && iframe.contentWindow.document;
+        if (frameDoc) {
+          frameDoc.open();
+          frameDoc.write(docContent);
+          frameDoc.close();
+        }
       });
     }
 
-    async function mountIsolatedBanners() {
-      if (isMountingBanners) return;
-      isMountingBanners = true;
-
-      try {
-        const slots = Array.from(document.querySelectorAll(".adsterra-banner-slot"));
-        for (const slot of slots) {
-          if (slot.dataset.mounted === "1") continue;
-          const rect = slot.getBoundingClientRect();
-          if (rect.width === 0 || rect.height === 0) continue;
-          await mountSingleBannerSlot(slot);
-        }
-      } finally {
-        isMountingBanners = false;
-      }
+    function loadNativeBannerOnce() {
+      if (nativeAdLoaded) return;
+      const target = document.getElementById("nativeAdSection");
+      if (!target) return;
+      nativeAdLoaded = true;
+      const s = document.createElement("script");
+      s.async = true;
+      s.setAttribute("data-cfasync", "false");
+      s.src = "https://dcengg.org/21/05e9a18f0d51cd5d1c0a7e90d6cccbe6";
+      target.prepend(s);
     }
 
     function computeTrendingSet(list) {
@@ -763,18 +774,13 @@
       return `${base}#watch=${encodeURIComponent(id)}`;
     }
 
-    function getUnlockPageUrl(id) {
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}#unlock=${encodeURIComponent(id)}`;
-    }
-
     function openWelcomeModal() {
       const backdrop = document.getElementById("welcomeBackdrop");
       const dialog = document.getElementById("welcomeDialog");
       backdrop.classList.remove("hidden");
-      dialog.classList.remove("page-pop");
+      dialog.classList.remove("modal-pop");
       void dialog.offsetWidth;
-      dialog.classList.add("page-pop");
+      dialog.classList.add("modal-pop");
     }
 
     function closeWelcomeModal() {
@@ -789,8 +795,8 @@
       }
       box.textContent = msg;
       box.className = isError
-        ? "mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm border border-rose-500/40 bg-rose-500/15 text-rose-200"
-        : "mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm border border-violet-400/20 bg-softbg text-slate-200";
+        ? "mb-6 rounded-2xl px-4 py-3 text-sm border border-rose-500/40 bg-rose-500/15 text-rose-200"
+        : "mb-6 rounded-2xl px-4 py-3 text-sm border border-violet-400/20 bg-softbg text-slate-200";
       box.classList.remove("hidden");
     }
 
@@ -801,7 +807,7 @@
       }
     }
 
-    function setUnlockNotice(htmlMsg, type = "warning") {
+    function setModalNotice(htmlMsg, type = "warning") {
       const box = document.getElementById("unlockWarningBox");
       if (!htmlMsg) {
         box.classList.add("hidden");
@@ -814,13 +820,13 @@
 
       if (type === "warning") {
         box.className =
-          "shake-warn mb-3.5 rounded-2xl px-3.5 py-3 text-xs sm:text-[13px] border border-rose-400/50 bg-rose-500/15 text-rose-200 leading-relaxed";
+          "shake-warn mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-rose-400/50 bg-rose-500/15 text-rose-200 leading-relaxed";
       } else if (type === "success") {
         box.className =
-          "mb-3.5 rounded-2xl px-3.5 py-3 text-xs sm:text-[13px] border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 leading-relaxed";
+          "mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 leading-relaxed";
       } else {
         box.className =
-          "mb-3.5 rounded-2xl px-3.5 py-3 text-xs sm:text-[13px] border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 leading-relaxed";
+          "mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 leading-relaxed";
       }
       box.classList.remove("hidden");
     }
@@ -844,10 +850,10 @@
       trendingIds = computeTrendingSet(allVideos);
 
       updateSummaryStats();
-      renderGrid();
-      if (activeUnlockVideoId === video.id) {
-        document.getElementById("unlockPageViewsBadge").textContent = `👁 ${formatNumber(nextViews)} Views`;
-      }
+      document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(nextViews)} Views`;
+
+      const cardViewEl = document.querySelector(`[data-views-id="${CSS.escape(video.id)}"]`);
+      if (cardViewEl) cardViewEl.textContent = `👁 ${formatNumber(nextViews)}`;
 
       try {
         await fetch(`${cleanUrl}/videos/${encodeURIComponent(video.id)}.json`, {
@@ -878,8 +884,7 @@
       const views = formatNumber(video.views);
       const unlocked = formatNumber(video.unlocked);
       const watchLink = getWatchUrl(video.id);
-      const unlockLink = getUnlockPageUrl(video.id);
-      const delayMs = Math.min(index * 50, 450);
+      const delayMs = Math.min(index * 35, 320);
       const trendBadge = renderTrendingBadgeHtml(video.id);
 
       return `
@@ -889,23 +894,26 @@
               src="${escapeHtml(thumb)}"
               alt="${title}"
               loading="lazy"
+              decoding="async"
               onerror="this.src='${FALLBACK_THUMB}'"
               class="thumb-img w-full h-full object-cover"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-[#05060c]/75 via-transparent to-black/35"></div>
             ${trendBadge ? `<div class="absolute top-2.5 left-2.5 z-10">${trendBadge}</div>` : ""}
-            <a
-              href="${escapeHtml(unlockLink)}"
+            <button
+              type="button"
+              data-action="open"
+              data-id="${escapeHtml(video.id)}"
               aria-label="Unlock ${title}"
-              class="play-pill absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-xl shadow-fuchsia-500/40"
+              class="play-pill absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-xl shadow-fuchsia-500/40 cursor-pointer"
             >
               ▶
-            </a>
+            </button>
           </div>
-          <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3.5">
+          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
             <div>
-              <div class="flex items-center justify-end gap-1.5 text-[11px] mb-1.5">
-                <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-semibold">
+              <div class="flex items-center justify-end gap-1.5 text-[11px] mb-2">
+                <span data-views-id="${escapeHtml(video.id)}" class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-semibold">
                   👁 ${views}
                 </span>
                 <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-semibold">
@@ -917,7 +925,7 @@
             <div class="flex items-center gap-2">
               <a
                 href="${escapeHtml(watchLink)}"
-                class="btn-shimmer flex-1 text-center py-2.5 sm:py-3 px-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-fuchsia-500/25 transition"
+                class="btn-shimmer flex-1 text-center py-2.5 px-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-fuchsia-500/25 transition"
               >
                 📄 Open Post
               </a>
@@ -925,9 +933,9 @@
                 type="button"
                 data-action="copy"
                 data-url="${escapeHtml(watchLink)}"
-                class="py-2.5 sm:py-3 px-3 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs text-slate-200 font-medium transition cursor-pointer"
+                class="py-2.5 px-3 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs text-slate-200 font-medium transition cursor-pointer"
               >
-                Copy
+                Copy Link
               </button>
             </div>
           </div>
@@ -935,17 +943,10 @@
       `;
     }
 
-    function parseHashRoute() {
+    function getWatchedIdFromHash() {
       const h = window.location.hash || "";
-      const watchMatch = h.match(/^#watch=(.+)$/);
-      if (watchMatch) {
-        return { page: "watch", id: decodeURIComponent(watchMatch[1]) };
-      }
-      const unlockMatch = h.match(/^#unlock=(.+)$/);
-      if (unlockMatch) {
-        return { page: "unlock", id: decodeURIComponent(unlockMatch[1]) };
-      }
-      return { page: "home", id: "" };
+      const match = h.match(/^#watch=(.+)$/);
+      return match ? decodeURIComponent(match[1]) : "";
     }
 
     function renderSinglePostDetailHtml(video) {
@@ -954,26 +955,29 @@
       const views = formatNumber(video.views);
       const unlocked = formatNumber(video.unlocked);
       const watchLink = getWatchUrl(video.id);
-      const unlockLink = getUnlockPageUrl(video.id);
       const trendBadge = renderTrendingBadgeHtml(video.id);
 
       return `
         <div class="glass-panel rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-6 relative bg-black aspect-video lg:aspect-auto lg:min-h-[380px] overflow-hidden flex flex-col justify-between">
+          <div class="lg:col-span-6 relative bg-black min-h-[240px] sm:min-h-[380px] overflow-hidden flex flex-col justify-between">
             <img
               src="${escapeHtml(thumb)}"
               alt="${title}"
+              decoding="async"
               onerror="this.src='${FALLBACK_THUMB}'"
               class="w-full h-full object-cover"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#05060c]/85 via-transparent to-black/35"></div>
-            ${trendBadge ? `<div class="absolute top-3 left-3 z-10">${trendBadge}</div>` : ""}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#05060c] via-transparent to-black/35"></div>
+            ${trendBadge ? `<div class="absolute top-3.5 left-3.5 z-10">${trendBadge}</div>` : ""}
           </div>
 
-          <div class="lg:col-span-6 p-4 sm:p-7 flex flex-col justify-between gap-5">
+          <div class="lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-2.5">
-                <span class="font-medium">🎬 Featured Post</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-3">
+                <div class="flex items-center gap-2">
+                  <span>🎬 Featured Post</span>
+                  ${trendBadge}
+                </div>
                 <div class="flex items-center gap-2">
                   <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
                     👁 ${views} Views
@@ -984,18 +988,18 @@
                 </div>
               </div>
 
-              <h1 class="text-lg sm:text-2xl font-extrabold text-white leading-snug mb-3.5">${title}</h1>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-white leading-snug mb-4">${title}</h1>
 
               <!-- Step-by-Step Sinhala Guide with Emojis -->
-              <div class="rounded-2xl bg-softbg/85 border border-violet-400/25 p-3.5 sm:p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed space-y-2">
-                <div class="font-extrabold text-xs sm:text-sm text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-200 flex items-center gap-1.5">
+              <div class="rounded-2xl bg-softbg/85 border border-violet-400/25 p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed space-y-2.5">
+                <div class="font-extrabold text-sm text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-200 flex items-center gap-1.5">
                   <span>✨</span>
                   <span>වීඩියෝව ලබාගන්නා පිළිවෙල:</span>
                 </div>
 
                 <div class="flex items-start gap-2.5 rounded-xl bg-[#0d1021]/80 border border-white/5 px-3 py-2">
                   <span class="shrink-0 w-6 h-6 rounded-lg bg-violet-500/25 border border-violet-400/40 text-violet-200 font-extrabold flex items-center justify-center text-xs">1</span>
-                  <div>🚀 පහත <b>Unlock &amp; Watch</b> බොත්තම ඔබා Unlock Page එකට ගොස් <b>1 → 4</b> දක්වා පිළිවෙලින් click කරන්න.</div>
+                  <div>🚀 පහත <b>Unlock &amp; Watch</b> බොත්තම ඔබා <b>Step 1 → Step 4</b> දක්වා පිළිවෙලින් click කරන්න.</div>
                 </div>
 
                 <div class="flex items-start gap-2.5 rounded-xl bg-[#0d1021]/80 border border-white/5 px-3 py-2">
@@ -1010,40 +1014,151 @@
 
                 <div class="flex items-start gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3 py-2">
                   <span class="shrink-0 w-6 h-6 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-extrabold flex items-center justify-center text-xs">4</span>
-                  <div>🎬 Steps 4 ම ඉවර වුණාම <b>NOTIFYPhotohub_BOT</b> Telegram link එකෙන් ගොස් ඔබේ වීඩියෝව ලබාගන්න!</div>
+                  <div>🎬 Steps 4 ම ඉවර වුණාම <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න!</div>
                 </div>
               </div>
             </div>
 
             <div class="space-y-2.5">
-              <a
-                href="${escapeHtml(unlockLink)}"
-                class="btn-shimmer block w-full text-center py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-fuchsia-500/30 transition"
+              <button
+                type="button"
+                data-action="open"
+                data-id="${escapeHtml(video.id)}"
+                class="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
               >
-                🔓 Unlock &amp; Watch (Open Unlock Page)
-              </a>
-              <div class="grid grid-cols-2 gap-2">
+                🔓 Unlock &amp; Watch (Start 4 Steps)
+              </button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   data-action="copy"
                   data-url="${escapeHtml(watchLink)}"
-                  class="py-3 px-3 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-semibold transition cursor-pointer"
+                  class="py-2.5 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-semibold transition cursor-pointer"
                 >
-                  📋 Copy Link
+                  📋 Copy Post Link
                 </button>
                 <a
                   href="${escapeHtml(TELEGRAM_GROUP_URL)}"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-center py-3 px-3 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-xs sm:text-sm text-indigo-200 font-semibold transition"
+                  class="text-center py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-xs sm:text-sm text-indigo-200 font-semibold transition"
                 >
-                  📣 Hodamaewa
+                  📣 Join Hodamaewa
                 </a>
               </div>
             </div>
           </div>
         </div>
       `;
+    }
+
+    function renderRouteView() {
+      const watchedId = getWatchedIdFromHash();
+      const singlePage = document.getElementById("singlePostPage");
+      const homePage = document.getElementById("homeFeedPage");
+      const searchWrap = document.getElementById("searchWrap");
+      const postContainer = document.getElementById("singlePostContainer");
+      const keyBadge = document.getElementById("postPageKeyBadge");
+      const copyBtn = document.getElementById("copySinglePostUrlBtn");
+
+      if (!watchedId) {
+        lastViewedRouteId = null;
+        singlePage.classList.add("hidden");
+        homePage.classList.remove("hidden");
+        searchWrap.classList.remove("hidden");
+        postContainer.innerHTML = "";
+        showStatus("");
+        mountIsolatedBanners();
+        return;
+      }
+
+      homePage.classList.add("hidden");
+      searchWrap.classList.add("hidden");
+
+      if (!allVideos.length) {
+        singlePage.classList.add("hidden");
+        return;
+      }
+
+      const found = allVideos.find((v) => v.id === watchedId);
+      if (!found) {
+        singlePage.classList.add("hidden");
+        homePage.classList.remove("hidden");
+        showStatus("ඉල්ලූ Post එක සොයාගත නොහැක (Invalid or removed post link).", true);
+        mountIsolatedBanners();
+        return;
+      }
+
+      showStatus("");
+      keyBadge.textContent = `ID: ${found.id}`;
+      copyBtn.dataset.url = getWatchUrl(found.id);
+      postContainer.innerHTML = renderSinglePostDetailHtml(found);
+      singlePage.classList.remove("hidden");
+      mountIsolatedBanners();
+
+      if (lastViewedRouteId !== found.id) {
+        lastViewedRouteId = found.id;
+        incrementVideoViews(found);
+      }
+    }
+
+    function renderGrid() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const baseList = getSortedVideos(allVideos);
+      const filtered = q
+        ? baseList.filter((v) => String(v.title || "").toLowerCase().includes(q))
+        : baseList;
+
+      document.getElementById("totalCountBadge").textContent = `${allVideos.length} Videos`;
+      document.getElementById("filterInfo").textContent = q ? `${filtered.length} matching` : "";
+
+      const grid = document.getElementById("videoGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map((v, idx) => renderCardHtml(v, idx)).join("");
+    }
+
+    async function loadVideos() {
+      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
+      if (!cleanUrl.startsWith("https://")) {
+        showStatus("Invalid FIREBASE_DB_URL inside index.html.", true);
+        return;
+      }
+
+      showStatus("වීඩියෝ යාවත්කාලීන වෙමින් පවතී (Syncing)...");
+      try {
+        const res = await fetch(`${cleanUrl}/videos.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const list = [];
+        if (data && typeof data === "object") {
+          for (const [key, val] of Object.entries(data)) {
+            if (val && typeof val === "object" && val.title) {
+              list.push({ id: key, ...val });
+            }
+          }
+        }
+        allVideos = list;
+        trendingIds = computeTrendingSet(allVideos);
+
+        updateSummaryStats();
+        showStatus("");
+        renderGrid();
+        renderRouteView();
+        mountIsolatedBanners();
+      } catch (err) {
+        console.error(err);
+        showStatus("වීඩියෝ load කිරීමට නොහැකි විය. FIREBASE_DB_URL පරීක්ෂා කරන්න.", true);
+        mountIsolatedBanners();
+      }
     }
 
     function renderStepPills() {
@@ -1108,7 +1223,7 @@
 
       if (elapsedSec < REQUIRED_AD_SECONDS) {
         const remaining = Math.max(1, Math.ceil(REQUIRED_AD_SECONDS - elapsedSec));
-        setUnlockNotice(
+        setModalNotice(
           `⚠️ <b>අවවාදයයි!</b> ඔබ ඉතා ඉක්මනින් (තත්පර ${elapsedSec.toFixed(1)}කින්) ආපසු පැමිණ ඇත.<br/>` +
           `<b>${escapeHtml(stepObj.label)}</b> Unlock වීමට නම් Ad පිටුවේ <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> වත් රැඳී සිටිය යුතුය (තව තත්පර ${remaining}ක් මදි). කරුණාකර <b>නැවත උත්සාහ කරන්න!</b>`,
           "warning"
@@ -1117,7 +1232,7 @@
         return;
       }
 
-      setUnlockNotice(
+      setModalNotice(
         `✅ <b>නියමයි!</b> ${escapeHtml(stepObj.label)} සාර්ථකව Unlock විය. ඊළඟ පියවරට යන්න.`,
         "success"
       );
@@ -1125,161 +1240,40 @@
       renderUnlockStepUI();
     }
 
-    function setupUnlockPage(video) {
-      const botLink = getBotLink(video);
-      activeUnlockVideoId = video.id;
+    function openVideoModal(id) {
+      const video = allVideos.find((v) => v.id === id);
+      if (!video) return;
+      activeVideo = video;
       currentStepIndex = 0;
       pendingStepIndex = null;
       adOpenedAtMs = null;
       clearCountdownTimer();
-      setUnlockNotice("");
+      setModalNotice("");
 
-      document.getElementById("unlockBackToPostLink").href = getWatchUrl(video.id);
-      document.getElementById("unlockPageThumb").src = safeUrl(video.thumb_url, FALLBACK_THUMB);
-      document.getElementById("unlockPageTitle").textContent = video.title || "Untitled Video";
-      document.getElementById("unlockPageViewsBadge").textContent = `👁 ${formatNumber(video.views)} Views`;
-      document.getElementById("unlockPageUnlockedBadge").textContent = `🔓 ${formatNumber(video.unlocked)} Unlocked`;
-
-      const tgBtn = document.getElementById("unlockTelegramBtn");
-      const tgTextLink = document.getElementById("telegramDirectTextLink");
-      tgBtn.href = botLink;
-      tgTextLink.href = botLink;
-      tgTextLink.textContent = botLink;
-      document.getElementById("unlockCopyBotLinkBtn").dataset.url = botLink;
+      document.getElementById("modalThumb").src = safeUrl(video.thumb_url, FALLBACK_THUMB);
+      document.getElementById("modalTitle").textContent = video.title || "Untitled Video";
+      document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(video.views)} Views`;
+      document.getElementById("modalUnlockedBadge").textContent = `🔓 ${formatNumber(video.unlocked)} Unlocked`;
+      document.getElementById("modalBotLink").href = getBotLink(video);
+      document.getElementById("modalCopyBtn").dataset.url = getWatchUrl(video.id);
 
       renderUnlockStepUI();
+      const backdrop = document.getElementById("modalBackdrop");
+      const dialog = document.getElementById("modalDialog");
+      backdrop.classList.remove("hidden");
+      dialog.classList.remove("modal-pop");
+      void dialog.offsetWidth;
+      dialog.classList.add("modal-pop");
     }
 
-    function renderRouteView() {
-      const route = parseHashRoute();
-      const singlePage = document.getElementById("singlePostPage");
-      const unlockPage = document.getElementById("unlockPage");
-      const homePage = document.getElementById("homeFeedPage");
-      const searchWrap = document.getElementById("searchWrap");
-      const postContainer = document.getElementById("singlePostContainer");
-      const keyBadge = document.getElementById("postPageKeyBadge");
-      const copyBtn = document.getElementById("copySinglePostUrlBtn");
-
-      singlePage.classList.add("hidden");
-      unlockPage.classList.add("hidden");
-      homePage.classList.add("hidden");
-
-      if (route.page === "home" || !route.id) {
-        lastViewedPostId = null;
-        activeUnlockVideoId = null;
-        clearCountdownTimer();
-        homePage.classList.remove("hidden");
-        searchWrap.classList.remove("hidden");
-        postContainer.innerHTML = "";
-        showStatus("");
-        mountIsolatedBanners();
-        return;
-      }
-
-      searchWrap.classList.add("hidden");
-
-      if (!allVideos.length) {
-        return;
-      }
-
-      const found = allVideos.find((v) => v.id === route.id);
-      if (!found) {
-        homePage.classList.remove("hidden");
-        searchWrap.classList.remove("hidden");
-        showStatus("ඉල්ලූ Page එක සොයාගත නොහැක (Invalid or removed link).", true);
-        mountIsolatedBanners();
-        return;
-      }
-
-      showStatus("");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-
-      if (route.page === "watch") {
-        activeUnlockVideoId = null;
-        keyBadge.textContent = `ID: ${found.id}`;
-        copyBtn.dataset.url = getWatchUrl(found.id);
-        postContainer.innerHTML = renderSinglePostDetailHtml(found);
-        singlePage.classList.remove("hidden");
-        mountIsolatedBanners();
-
-        if (lastViewedPostId !== found.id) {
-          lastViewedPostId = found.id;
-          incrementVideoViews(found);
-        }
-        return;
-      }
-
-      if (route.page === "unlock") {
-        if (activeUnlockVideoId !== found.id) {
-          setupUnlockPage(found);
-        }
-        unlockPage.classList.remove("hidden");
-        mountIsolatedBanners();
-
-        if (lastViewedPostId !== found.id) {
-          lastViewedPostId = found.id;
-          incrementVideoViews(found);
-        }
-      }
-    }
-
-    function renderGrid() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const baseList = getSortedVideos(allVideos);
-      const filtered = q
-        ? baseList.filter((v) => String(v.title || "").toLowerCase().includes(q))
-        : baseList;
-
-      document.getElementById("totalCountBadge").textContent = `${allVideos.length} Videos`;
-      document.getElementById("filterInfo").textContent = q ? `${filtered.length} matching` : `${filtered.length} videos`;
-
-      const grid = document.getElementById("videoGrid");
-      const empty = document.getElementById("emptyState");
-
-      if (!filtered.length) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-
-      empty.classList.add("hidden");
-      grid.innerHTML = filtered.map((v, idx) => renderCardHtml(v, idx)).join("");
-    }
-
-    async function loadVideos() {
-      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
-      if (!cleanUrl.startsWith("https://")) {
-        showStatus("Invalid FIREBASE_DB_URL inside index.html.", true);
-        return;
-      }
-
-      showStatus("වීඩියෝ යාවත්කාලීන වෙමින් පවතී (Syncing)...");
-      try {
-        const res = await fetch(`${cleanUrl}/videos.json`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        const list = [];
-        if (data && typeof data === "object") {
-          for (const [key, val] of Object.entries(data)) {
-            if (val && typeof val === "object" && val.title) {
-              list.push({ id: key, ...val });
-            }
-          }
-        }
-        allVideos = list;
-        trendingIds = computeTrendingSet(allVideos);
-
-        updateSummaryStats();
-        showStatus("");
-        renderGrid();
-        renderRouteView();
-        mountIsolatedBanners();
-      } catch (err) {
-        console.error(err);
-        showStatus("වීඩියෝ load කිරීමට නොහැකි විය. FIREBASE_DB_URL පරීක්ෂා කරන්න.", true);
-        mountIsolatedBanners();
-      }
+    function closeVideoModal() {
+      activeVideo = null;
+      currentStepIndex = 0;
+      pendingStepIndex = null;
+      adOpenedAtMs = null;
+      clearCountdownTimer();
+      setModalNotice("");
+      document.getElementById("modalBackdrop").classList.add("hidden");
     }
 
     async function copyText(text) {
@@ -1292,22 +1286,6 @@
       }
     }
 
-    // Click-to-open ad trigger across the page (skips step buttons, telegram link, welcome modal)
-    document.addEventListener("click", (e) => {
-      const adUrl = safeUrl(CLICK_AD_URL);
-      if (!adUrl) return;
-      if (e.target.closest("#unlockStepBtn, #unlockTelegramBtn, #telegramDirectTextLink, #welcomeBackdrop")) return;
-
-      const now = Date.now();
-      if (now - lastClickAdAtMs < CLICK_AD_COOLDOWN_MS) return;
-
-      clickAdCounter += 1;
-      if (clickAdCounter % CLICK_AD_EVERY_N_CLICKS === 0) {
-        lastClickAdAtMs = now;
-        window.open(adUrl, "_blank", "noopener,noreferrer");
-      }
-    });
-
     document.getElementById("unlockStepBtn").addEventListener("click", () => {
       if (currentStepIndex >= UNLOCK_STEPS.length) return;
       const stepObj = UNLOCK_STEPS[currentStepIndex];
@@ -1317,8 +1295,8 @@
       adOpenedAtMs = Date.now();
       clearCountdownTimer();
 
-      setUnlockNotice(
-        `⏳ <b>${escapeHtml(stepObj.label)}</b> විවෘත විය — තව <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙම Page එකට එන්න...`,
+      setModalNotice(
+        `⏳ <b>${escapeHtml(stepObj.label)}</b> විවෘත විය — තව <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙම Tab එකට එන්න...`,
         "info"
       );
 
@@ -1330,18 +1308,18 @@
         const elapsed = (Date.now() - adOpenedAtMs) / 1000;
         const left = Math.max(0, Math.ceil(REQUIRED_AD_SECONDS - elapsed));
         if (left > 0) {
-          setUnlockNotice(
+          setModalNotice(
             `⏳ <b>${escapeHtml(stepObj.label)}</b> පරීක්ෂා වෙමින් පවතී — තව <b>තත්පර ${left}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙහි එන්න...`,
             "info"
           );
         } else {
-          setUnlockNotice(
-            `✨ <b>තත්පර ${REQUIRED_AD_SECONDS} සම්පූර්ණයි!</b> දැන් මෙම Page එකට පැමිණ ඊළඟ පියවරට යන්න.`,
+          setModalNotice(
+            `✨ <b>තත්පර ${REQUIRED_AD_SECONDS} සම්පූර්ණයි!</b> දැන් මෙම Tab එකට පැමිණ ඊළඟ පියවරට යන්න.`,
             "success"
           );
           clearCountdownTimer();
         }
-      }, 400);
+      }, 450);
 
       if (stepUrl) {
         window.open(stepUrl, "_blank", "noopener,noreferrer");
@@ -1350,7 +1328,23 @@
 
     document.addEventListener("visibilitychange", verifyPendingAdReturn);
     window.addEventListener("focus", verifyPendingAdReturn);
-    window.addEventListener("resize", mountIsolatedBanners);
+    window.addEventListener("resize", mountIsolatedBanners, { passive: true });
+
+    // Lazy-load native ad when user scrolls near it
+    if ("IntersectionObserver" in window) {
+      const nativeSec = document.getElementById("nativeAdSection");
+      if (nativeSec) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((en) => en.isIntersecting)) {
+            loadNativeBannerOnce();
+            io.disconnect();
+          }
+        }, { rootMargin: "240px" });
+        io.observe(nativeSec);
+      }
+    } else {
+      window.addEventListener("load", loadNativeBannerOnce, { once: true });
+    }
 
     document.querySelectorAll(".sort-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1358,34 +1352,24 @@
         document.querySelectorAll(".sort-btn").forEach((b) => {
           const active = b.dataset.sort === currentSort;
           b.className = active
-            ? "sort-btn py-2 px-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
-            : "sort-btn py-2 px-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+            ? "sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
+            : "sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
         });
         renderGrid();
       });
     });
 
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action='copy']");
+      const btn = e.target.closest("[data-action]");
       if (btn) {
-        copyText(btn.dataset.url);
+        const action = btn.dataset.action;
+        if (action === "open") openVideoModal(btn.dataset.id);
+        if (action === "copy") copyText(btn.dataset.url);
       }
     });
 
     document.getElementById("copySinglePostUrlBtn").addEventListener("click", (e) => {
       copyText(e.currentTarget.dataset.url || window.location.href);
-    });
-
-    document.getElementById("unlockCopyBotLinkBtn").addEventListener("click", (e) => {
-      copyText(e.currentTarget.dataset.url || `https://t.me/${BOT_USERNAME}`);
-    });
-
-    document.getElementById("unlockPageCloseBtn").addEventListener("click", () => {
-      if (activeUnlockVideoId) {
-        window.location.hash = `#watch=${encodeURIComponent(activeUnlockVideoId)}`;
-      } else {
-        window.location.hash = "#home";
-      }
     });
 
     document.getElementById("joinHodamaewaBtn").href = TELEGRAM_GROUP_URL;
@@ -1396,10 +1380,23 @@
       if (e.target.id === "welcomeBackdrop") closeWelcomeModal();
     });
 
+    document.getElementById("modalCopyBtn").addEventListener("click", (e) => {
+      copyText(e.currentTarget.dataset.url || window.location.href);
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", closeVideoModal);
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeVideoModal();
+    });
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      window.location.hash = "#home";
+    });
     document.getElementById("brandLogo").addEventListener("click", () => {
       document.getElementById("searchInput").value = "";
     });
-    document.getElementById("searchInput").addEventListener("input", renderGrid);
+    document.getElementById("searchInput").addEventListener("input", () => {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(renderGrid, 120);
+    });
     document.getElementById("refreshBtn").addEventListener("click", loadVideos);
     window.addEventListener("hashchange", renderRouteView);
 
