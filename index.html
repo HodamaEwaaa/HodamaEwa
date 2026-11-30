@@ -175,18 +175,18 @@
       100% { left: 160%; }
     }
 
-    /* Modal / Page Pop-in & Warning Shake */
-    .modal-pop {
-      animation: modalPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    /* Page Pop-in & Warning Shake */
+    .page-pop {
+      animation: pagePopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes modalPopIn {
+    @keyframes pagePopIn {
       from {
         opacity: 0;
-        transform: scale(0.95) translateY(12px);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
-        transform: scale(1) translateY(0);
+        transform: translateY(0);
       }
     }
 
@@ -203,8 +203,8 @@
 
     /* Numbered Step Squares (1 2 3 4) */
     .step-num-btn {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
       font-weight: 800;
       font-size: 14px;
@@ -256,7 +256,7 @@
 
   <!-- Welcome Modal (Shown on Visit) -->
   <div id="welcomeBackdrop" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
-    <div id="welcomeDialog" class="modal-pop relative max-w-lg w-full rounded-3xl p-5 sm:p-8 my-auto bg-gradient-to-b from-[#13172c] via-[#0e1224] to-[#0a0d1b] border border-violet-400/20 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] text-center">
+    <div id="welcomeDialog" class="page-pop relative max-w-lg w-full rounded-3xl p-5 sm:p-8 my-auto bg-gradient-to-b from-[#13172c] via-[#0e1224] to-[#0a0d1b] border border-violet-400/20 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] text-center">
       <button
         id="closeWelcomeBtn"
         type="button"
@@ -384,8 +384,8 @@
       </div>
     </div>
 
-    <!-- Dedicated Single Post Page View (#watch=<id>) -->
-    <section id="singlePostPage" class="hidden">
+    <!-- PAGE 2: Dedicated Single Post Page View (#watch=<id>) -->
+    <section id="singlePostPage" class="hidden page-pop">
       <div class="glass-panel rounded-2xl px-3.5 sm:px-4 py-3 mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <a href="#home" class="text-slate-300 hover:text-cyan-300 font-semibold py-1 transition">🏠 Home</a>
@@ -404,21 +404,121 @@
           >
             🔗 Copy Link
           </button>
-          <button
-            id="backHomeBtn"
-            type="button"
-            class="flex-1 sm:flex-initial text-xs px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-bold shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
+          <a
+            href="#home"
+            class="flex-1 sm:flex-initial text-center text-xs px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-bold shadow-md shadow-fuchsia-500/25 transition"
           >
             ← All Videos
-          </button>
+          </a>
         </div>
       </div>
 
-      <div id="singlePostContainer" class="modal-pop"></div>
+      <div id="singlePostContainer"></div>
     </section>
 
-    <!-- Main Feed View (#home) -->
-    <div id="homeFeedPage">
+    <!-- PAGE 3: Dedicated 4-Step Unlock Page View (#unlock=<id>) -->
+    <section id="unlockPage" class="hidden page-pop max-w-xl mx-auto">
+      <div class="glass-panel rounded-2xl px-3.5 sm:px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <a href="#home" class="text-slate-300 hover:text-cyan-300 font-semibold py-1 transition">🏠 Home</a>
+          <span class="text-slate-600">/</span>
+          <a id="unlockBackToPostLink" href="#home" class="text-fuchsia-300 hover:text-fuchsia-200 font-semibold py-1 transition">📄 Post</a>
+          <span class="text-slate-600">/</span>
+          <span class="px-2.5 py-1 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200 font-bold">
+            🔓 Unlock Page
+          </span>
+        </div>
+
+        <button
+          id="unlockPageCloseBtn"
+          type="button"
+          aria-label="Back to Post"
+          class="w-9 h-9 rounded-xl bg-softbg hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-lg transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="glass-panel rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl">
+        <div class="aspect-video bg-black relative overflow-hidden">
+          <img id="unlockPageThumb" src="" alt="" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0d1021] via-transparent to-black/35"></div>
+        </div>
+
+        <div class="p-4 sm:p-6 pt-4">
+          <h1 id="unlockPageTitle" class="text-base sm:text-xl font-extrabold text-white leading-snug mb-2.5"></h1>
+
+          <div class="flex items-center gap-2 text-xs mb-4">
+            <span id="unlockPageViewsBadge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
+              👁 0 Views
+            </span>
+            <span id="unlockPageUnlockedBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold">
+              🔓 0 Unlocked
+            </span>
+          </div>
+
+          <!-- Numbered Step Squares (1 2 3 4) -->
+          <div id="stepPillsRow" class="flex items-center justify-center gap-2.5 mb-3.5"></div>
+
+          <!-- Step Progress Bar -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+              <span id="stepLabelText">Unlock 1 of 4</span>
+              <span id="stepProgressPct" class="font-semibold text-cyan-300">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-softbg overflow-hidden border border-violet-400/20">
+              <div id="stepProgressBar" class="h-full w-0 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 transition-all duration-500"></div>
+            </div>
+          </div>
+
+          <!-- Sinhala Warning / Live Countdown Box -->
+          <div id="unlockWarningBox" class="hidden mb-3.5 rounded-2xl px-3.5 py-3 text-xs sm:text-[13px] border leading-relaxed"></div>
+
+          <!-- Steps 1 to 4 Box -->
+          <div id="unlockStepBox">
+            <div id="stepHintBox" class="mb-4 rounded-2xl bg-softbg/85 border border-violet-400/20 p-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></div>
+            <button
+              id="unlockStepBtn"
+              type="button"
+              class="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] font-extrabold text-sm text-white shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
+            >
+              🔓 Unlock 1 (තත්පර 5ක් රැඳෙන්න) →
+            </button>
+          </div>
+
+          <!-- Final Ready Box -> Direct Telegram Bot Link -->
+          <div id="finalReadyBox" class="hidden">
+            <div class="mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-3.5 text-xs sm:text-[13px] text-emerald-200 leading-relaxed">
+              🎉 <b>සාර්ථකයි!</b> පියවර 4 ම සම්පූර්ණයි. දැන් පහත Telegram Link / Button එක ඔබා <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න.
+            </div>
+            <div class="mb-3 rounded-xl bg-softbg/90 border border-cyan-400/25 px-3 py-2 text-[11px] sm:text-xs text-cyan-200 break-all">
+              🔗 Telegram Link: <a id="telegramDirectTextLink" href="#" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-white"></a>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <a
+                id="unlockTelegramBtn"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-shimmer flex-1 text-center py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 font-extrabold text-sm text-white shadow-lg shadow-emerald-500/25 transition"
+              >
+                ✈️ Open Telegram (NOTIFYPhotohub_BOT)
+              </a>
+              <button
+                id="unlockCopyBotLinkBtn"
+                type="button"
+                class="py-3 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-medium transition cursor-pointer"
+              >
+                Copy Link
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 1: Main Feed View (#home) -->
+    <div id="homeFeedPage" class="page-pop">
       <!-- Hero Strip + Total Views & Unlocked Summary -->
       <section class="glass-panel rounded-3xl p-4 sm:p-7 mb-6 sm:mb-7 relative overflow-hidden">
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
@@ -498,89 +598,6 @@
     </div>
   </main>
 
-  <!-- 4-Step Unlock Modal -->
-  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div id="modalDialog" class="modal-pop glass-panel max-w-md w-full rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl my-auto">
-      <div class="aspect-video bg-black relative overflow-hidden">
-        <img id="modalThumb" src="" alt="" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0d1021] via-transparent to-black/35"></div>
-        <button
-          id="closeModalBtn"
-          type="button"
-          class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/75 hover:bg-fuchsia-600 text-white flex items-center justify-center text-xl transition cursor-pointer"
-        >
-          &times;
-        </button>
-      </div>
-      <div class="p-4 sm:p-6 pt-3.5 sm:pt-4">
-        <h3 id="modalTitle" class="text-base sm:text-lg font-bold leading-snug mb-2"></h3>
-
-        <div class="flex items-center gap-2 text-xs mb-3.5">
-          <span id="modalViewsBadge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
-            👁 0 Views
-          </span>
-          <span id="modalUnlockedBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold">
-            🔓 0 Unlocked
-          </span>
-        </div>
-
-        <!-- Numbered Step Buttons (1 2 3 4) -->
-        <div id="stepPillsRow" class="flex items-center justify-center gap-2.5 mb-3"></div>
-
-        <!-- Step Progress Bar -->
-        <div class="mb-3.5">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span id="stepLabelText">Unlock 1 of 4</span>
-            <span id="stepProgressPct" class="font-semibold text-cyan-300">0%</span>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-softbg overflow-hidden border border-violet-400/20">
-            <div id="stepProgressBar" class="h-full w-0 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 transition-all duration-500"></div>
-          </div>
-        </div>
-
-        <!-- Sinhala Warning / Live Countdown Box -->
-        <div id="unlockWarningBox" class="hidden mb-3 rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] border leading-relaxed"></div>
-
-        <!-- Steps 1 to 4 Box -->
-        <div id="unlockStepBox">
-          <div id="stepHintBox" class="mb-3.5 rounded-2xl bg-softbg/85 border border-violet-400/20 p-3 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></div>
-          <button
-            id="unlockStepBtn"
-            type="button"
-            class="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] font-extrabold text-sm text-white shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
-          >
-            🔓 Unlock 1 →
-          </button>
-        </div>
-
-        <!-- Final Ready Box -->
-        <div id="finalReadyBox" class="hidden">
-          <div class="mb-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-3 text-xs sm:text-[13px] text-emerald-200 leading-relaxed">
-            🎉 <b>සාර්ථකයි!</b> පියවර 4 ම සම්පූර්ණයි. දැන් පහත බොත්තම ඔබා <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න.
-          </div>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <a
-              id="modalBotLink"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-shimmer flex-1 text-center py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 font-extrabold text-sm text-white shadow-lg shadow-emerald-500/25 transition"
-            >
-              Open NOTIFYPhotohub_BOT
-            </a>
-            <button
-              id="modalCopyBtn"
-              type="button"
-              class="py-3 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-medium transition cursor-pointer"
-            >
-              Copy Link
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Adsterra Popunder & Social Bars -->
   <script data-cfasync="false" src="https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"></script>
   <script data-cfasync="false" src="https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d"></script>
@@ -609,9 +626,9 @@
     let allVideos = [];
     let trendingIds = new Set();
     let currentSort = "latest";
-    let activeVideo = null;
+    let activeUnlockVideoId = null;
     let currentStepIndex = 0;
-    let lastViewedRouteId = null;
+    let lastViewedPostId = null;
 
     // Per-step 5s ad return tracking
     let pendingStepIndex = null;
@@ -746,13 +763,18 @@
       return `${base}#watch=${encodeURIComponent(id)}`;
     }
 
+    function getUnlockPageUrl(id) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}#unlock=${encodeURIComponent(id)}`;
+    }
+
     function openWelcomeModal() {
       const backdrop = document.getElementById("welcomeBackdrop");
       const dialog = document.getElementById("welcomeDialog");
       backdrop.classList.remove("hidden");
-      dialog.classList.remove("modal-pop");
+      dialog.classList.remove("page-pop");
       void dialog.offsetWidth;
-      dialog.classList.add("modal-pop");
+      dialog.classList.add("page-pop");
     }
 
     function closeWelcomeModal() {
@@ -779,7 +801,7 @@
       }
     }
 
-    function setModalNotice(htmlMsg, type = "warning") {
+    function setUnlockNotice(htmlMsg, type = "warning") {
       const box = document.getElementById("unlockWarningBox");
       if (!htmlMsg) {
         box.classList.add("hidden");
@@ -792,13 +814,13 @@
 
       if (type === "warning") {
         box.className =
-          "shake-warn mb-3 rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] border border-rose-400/50 bg-rose-500/15 text-rose-200 leading-relaxed";
+          "shake-warn mb-3.5 rounded-2xl px-3.5 py-3 text-xs sm:text-[13px] border border-rose-400/50 bg-rose-500/15 text-rose-200 leading-relaxed";
       } else if (type === "success") {
         box.className =
-          "mb-3 rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 leading-relaxed";
+          "mb-3.5 rounded-2xl px-3.5 py-3 text-xs sm:text-[13px] border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 leading-relaxed";
       } else {
         box.className =
-          "mb-3 rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 leading-relaxed";
+          "mb-3.5 rounded-2xl px-3.5 py-3 text-xs sm:text-[13px] border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 leading-relaxed";
       }
       box.classList.remove("hidden");
     }
@@ -823,7 +845,9 @@
 
       updateSummaryStats();
       renderGrid();
-      document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(nextViews)} Views`;
+      if (activeUnlockVideoId === video.id) {
+        document.getElementById("unlockPageViewsBadge").textContent = `👁 ${formatNumber(nextViews)} Views`;
+      }
 
       try {
         await fetch(`${cleanUrl}/videos/${encodeURIComponent(video.id)}.json`, {
@@ -854,6 +878,7 @@
       const views = formatNumber(video.views);
       const unlocked = formatNumber(video.unlocked);
       const watchLink = getWatchUrl(video.id);
+      const unlockLink = getUnlockPageUrl(video.id);
       const delayMs = Math.min(index * 50, 450);
       const trendBadge = renderTrendingBadgeHtml(video.id);
 
@@ -869,15 +894,13 @@
             />
             <div class="absolute inset-0 bg-gradient-to-t from-[#05060c]/75 via-transparent to-black/35"></div>
             ${trendBadge ? `<div class="absolute top-2.5 left-2.5 z-10">${trendBadge}</div>` : ""}
-            <button
-              type="button"
-              data-action="open"
-              data-id="${escapeHtml(video.id)}"
+            <a
+              href="${escapeHtml(unlockLink)}"
               aria-label="Unlock ${title}"
-              class="play-pill absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-xl shadow-fuchsia-500/40 cursor-pointer"
+              class="play-pill absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-xl shadow-fuchsia-500/40"
             >
               ▶
-            </button>
+            </a>
           </div>
           <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3.5">
             <div>
@@ -912,10 +935,17 @@
       `;
     }
 
-    function getWatchedIdFromHash() {
+    function parseHashRoute() {
       const h = window.location.hash || "";
-      const match = h.match(/^#watch=(.+)$/);
-      return match ? decodeURIComponent(match[1]) : "";
+      const watchMatch = h.match(/^#watch=(.+)$/);
+      if (watchMatch) {
+        return { page: "watch", id: decodeURIComponent(watchMatch[1]) };
+      }
+      const unlockMatch = h.match(/^#unlock=(.+)$/);
+      if (unlockMatch) {
+        return { page: "unlock", id: decodeURIComponent(unlockMatch[1]) };
+      }
+      return { page: "home", id: "" };
     }
 
     function renderSinglePostDetailHtml(video) {
@@ -924,6 +954,7 @@
       const views = formatNumber(video.views);
       const unlocked = formatNumber(video.unlocked);
       const watchLink = getWatchUrl(video.id);
+      const unlockLink = getUnlockPageUrl(video.id);
       const trendBadge = renderTrendingBadgeHtml(video.id);
 
       return `
@@ -964,7 +995,7 @@
 
                 <div class="flex items-start gap-2.5 rounded-xl bg-[#0d1021]/80 border border-white/5 px-3 py-2">
                   <span class="shrink-0 w-6 h-6 rounded-lg bg-violet-500/25 border border-violet-400/40 text-violet-200 font-extrabold flex items-center justify-center text-xs">1</span>
-                  <div>🚀 පහත <b>Unlock &amp; Watch</b> බොත්තම ඔබා <b>Step 1 → Step 4</b> දක්වා පිළිවෙලින් click කරන්න.</div>
+                  <div>🚀 පහත <b>Unlock &amp; Watch</b> බොත්තම ඔබා Unlock Page එකට ගොස් <b>1 → 4</b> දක්වා පිළිවෙලින් click කරන්න.</div>
                 </div>
 
                 <div class="flex items-start gap-2.5 rounded-xl bg-[#0d1021]/80 border border-white/5 px-3 py-2">
@@ -979,20 +1010,18 @@
 
                 <div class="flex items-start gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3 py-2">
                   <span class="shrink-0 w-6 h-6 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-extrabold flex items-center justify-center text-xs">4</span>
-                  <div>🎬 Steps 4 ම ඉවර වුණාම <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න!</div>
+                  <div>🎬 Steps 4 ම ඉවර වුණාම <b>NOTIFYPhotohub_BOT</b> Telegram link එකෙන් ගොස් ඔබේ වීඩියෝව ලබාගන්න!</div>
                 </div>
               </div>
             </div>
 
             <div class="space-y-2.5">
-              <button
-                type="button"
-                data-action="open"
-                data-id="${escapeHtml(video.id)}"
-                class="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
+              <a
+                href="${escapeHtml(unlockLink)}"
+                class="btn-shimmer block w-full text-center py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-fuchsia-500/30 transition"
               >
-                🔓 Unlock &amp; Watch (Start 4 Steps)
-              </button>
+                🔓 Unlock &amp; Watch (Open Unlock Page)
+              </a>
               <div class="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -1015,115 +1044,6 @@
           </div>
         </div>
       `;
-    }
-
-    function renderRouteView() {
-      const watchedId = getWatchedIdFromHash();
-      const singlePage = document.getElementById("singlePostPage");
-      const homePage = document.getElementById("homeFeedPage");
-      const searchWrap = document.getElementById("searchWrap");
-      const postContainer = document.getElementById("singlePostContainer");
-      const keyBadge = document.getElementById("postPageKeyBadge");
-      const copyBtn = document.getElementById("copySinglePostUrlBtn");
-
-      if (!watchedId) {
-        lastViewedRouteId = null;
-        singlePage.classList.add("hidden");
-        homePage.classList.remove("hidden");
-        searchWrap.classList.remove("hidden");
-        postContainer.innerHTML = "";
-        showStatus("");
-        mountIsolatedBanners();
-        return;
-      }
-
-      homePage.classList.add("hidden");
-      searchWrap.classList.add("hidden");
-
-      if (!allVideos.length) {
-        singlePage.classList.add("hidden");
-        return;
-      }
-
-      const found = allVideos.find((v) => v.id === watchedId);
-      if (!found) {
-        singlePage.classList.add("hidden");
-        homePage.classList.remove("hidden");
-        showStatus("ඉල්ලූ Post එක සොයාගත නොහැක (Invalid or removed post link).", true);
-        mountIsolatedBanners();
-        return;
-      }
-
-      showStatus("");
-      keyBadge.textContent = `ID: ${found.id}`;
-      copyBtn.dataset.url = getWatchUrl(found.id);
-      postContainer.innerHTML = renderSinglePostDetailHtml(found);
-      singlePage.classList.remove("hidden");
-      mountIsolatedBanners();
-
-      if (lastViewedRouteId !== found.id) {
-        lastViewedRouteId = found.id;
-        incrementVideoViews(found);
-      }
-    }
-
-    function renderGrid() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const baseList = getSortedVideos(allVideos);
-      const filtered = q
-        ? baseList.filter((v) => String(v.title || "").toLowerCase().includes(q))
-        : baseList;
-
-      document.getElementById("totalCountBadge").textContent = `${allVideos.length} Videos`;
-      document.getElementById("filterInfo").textContent = q ? `${filtered.length} matching` : `${filtered.length} videos`;
-
-      const grid = document.getElementById("videoGrid");
-      const empty = document.getElementById("emptyState");
-
-      if (!filtered.length) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-
-      empty.classList.add("hidden");
-      grid.innerHTML = filtered.map((v, idx) => renderCardHtml(v, idx)).join("");
-    }
-
-    async function loadVideos() {
-      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
-      if (!cleanUrl.startsWith("https://")) {
-        showStatus("Invalid FIREBASE_DB_URL inside index.html.", true);
-        return;
-      }
-
-      showStatus("වීඩියෝ යාවත්කාලීන වෙමින් පවතී (Syncing)...");
-      try {
-        const res = await fetch(`${cleanUrl}/videos.json`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        const list = [];
-        if (data && typeof data === "object") {
-          for (const [key, val] of Object.entries(data)) {
-            if (val && typeof val === "object" && val.title) {
-              list.push({ id: key, ...val });
-            }
-          }
-        }
-        allVideos = list;
-        trendingIds = computeTrendingSet(allVideos);
-
-        updateSummaryStats();
-        showStatus("");
-        renderGrid();
-        renderRouteView();
-        mountIsolatedBanners();
-      } catch (err) {
-        console.error(err);
-        showStatus("වීඩියෝ load කිරීමට නොහැකි විය. FIREBASE_DB_URL පරීක්ෂා කරන්න.", true);
-        mountIsolatedBanners();
-      }
     }
 
     function renderStepPills() {
@@ -1188,7 +1108,7 @@
 
       if (elapsedSec < REQUIRED_AD_SECONDS) {
         const remaining = Math.max(1, Math.ceil(REQUIRED_AD_SECONDS - elapsedSec));
-        setModalNotice(
+        setUnlockNotice(
           `⚠️ <b>අවවාදයයි!</b> ඔබ ඉතා ඉක්මනින් (තත්පර ${elapsedSec.toFixed(1)}කින්) ආපසු පැමිණ ඇත.<br/>` +
           `<b>${escapeHtml(stepObj.label)}</b> Unlock වීමට නම් Ad පිටුවේ <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> වත් රැඳී සිටිය යුතුය (තව තත්පර ${remaining}ක් මදි). කරුණාකර <b>නැවත උත්සාහ කරන්න!</b>`,
           "warning"
@@ -1197,7 +1117,7 @@
         return;
       }
 
-      setModalNotice(
+      setUnlockNotice(
         `✅ <b>නියමයි!</b> ${escapeHtml(stepObj.label)} සාර්ථකව Unlock විය. ඊළඟ පියවරට යන්න.`,
         "success"
       );
@@ -1205,40 +1125,161 @@
       renderUnlockStepUI();
     }
 
-    function openVideoModal(id) {
-      const video = allVideos.find((v) => v.id === id);
-      if (!video) return;
-      activeVideo = video;
+    function setupUnlockPage(video) {
+      const botLink = getBotLink(video);
+      activeUnlockVideoId = video.id;
       currentStepIndex = 0;
       pendingStepIndex = null;
       adOpenedAtMs = null;
       clearCountdownTimer();
-      setModalNotice("");
+      setUnlockNotice("");
 
-      document.getElementById("modalThumb").src = safeUrl(video.thumb_url, FALLBACK_THUMB);
-      document.getElementById("modalTitle").textContent = video.title || "Untitled Video";
-      document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(video.views)} Views`;
-      document.getElementById("modalUnlockedBadge").textContent = `🔓 ${formatNumber(video.unlocked)} Unlocked`;
-      document.getElementById("modalBotLink").href = getBotLink(video);
-      document.getElementById("modalCopyBtn").dataset.url = getWatchUrl(video.id);
+      document.getElementById("unlockBackToPostLink").href = getWatchUrl(video.id);
+      document.getElementById("unlockPageThumb").src = safeUrl(video.thumb_url, FALLBACK_THUMB);
+      document.getElementById("unlockPageTitle").textContent = video.title || "Untitled Video";
+      document.getElementById("unlockPageViewsBadge").textContent = `👁 ${formatNumber(video.views)} Views`;
+      document.getElementById("unlockPageUnlockedBadge").textContent = `🔓 ${formatNumber(video.unlocked)} Unlocked`;
+
+      const tgBtn = document.getElementById("unlockTelegramBtn");
+      const tgTextLink = document.getElementById("telegramDirectTextLink");
+      tgBtn.href = botLink;
+      tgTextLink.href = botLink;
+      tgTextLink.textContent = botLink;
+      document.getElementById("unlockCopyBotLinkBtn").dataset.url = botLink;
 
       renderUnlockStepUI();
-      const backdrop = document.getElementById("modalBackdrop");
-      const dialog = document.getElementById("modalDialog");
-      backdrop.classList.remove("hidden");
-      dialog.classList.remove("modal-pop");
-      void dialog.offsetWidth;
-      dialog.classList.add("modal-pop");
     }
 
-    function closeVideoModal() {
-      activeVideo = null;
-      currentStepIndex = 0;
-      pendingStepIndex = null;
-      adOpenedAtMs = null;
-      clearCountdownTimer();
-      setModalNotice("");
-      document.getElementById("modalBackdrop").classList.add("hidden");
+    function renderRouteView() {
+      const route = parseHashRoute();
+      const singlePage = document.getElementById("singlePostPage");
+      const unlockPage = document.getElementById("unlockPage");
+      const homePage = document.getElementById("homeFeedPage");
+      const searchWrap = document.getElementById("searchWrap");
+      const postContainer = document.getElementById("singlePostContainer");
+      const keyBadge = document.getElementById("postPageKeyBadge");
+      const copyBtn = document.getElementById("copySinglePostUrlBtn");
+
+      singlePage.classList.add("hidden");
+      unlockPage.classList.add("hidden");
+      homePage.classList.add("hidden");
+
+      if (route.page === "home" || !route.id) {
+        lastViewedPostId = null;
+        activeUnlockVideoId = null;
+        clearCountdownTimer();
+        homePage.classList.remove("hidden");
+        searchWrap.classList.remove("hidden");
+        postContainer.innerHTML = "";
+        showStatus("");
+        mountIsolatedBanners();
+        return;
+      }
+
+      searchWrap.classList.add("hidden");
+
+      if (!allVideos.length) {
+        return;
+      }
+
+      const found = allVideos.find((v) => v.id === route.id);
+      if (!found) {
+        homePage.classList.remove("hidden");
+        searchWrap.classList.remove("hidden");
+        showStatus("ඉල්ලූ Page එක සොයාගත නොහැක (Invalid or removed link).", true);
+        mountIsolatedBanners();
+        return;
+      }
+
+      showStatus("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (route.page === "watch") {
+        activeUnlockVideoId = null;
+        keyBadge.textContent = `ID: ${found.id}`;
+        copyBtn.dataset.url = getWatchUrl(found.id);
+        postContainer.innerHTML = renderSinglePostDetailHtml(found);
+        singlePage.classList.remove("hidden");
+        mountIsolatedBanners();
+
+        if (lastViewedPostId !== found.id) {
+          lastViewedPostId = found.id;
+          incrementVideoViews(found);
+        }
+        return;
+      }
+
+      if (route.page === "unlock") {
+        if (activeUnlockVideoId !== found.id) {
+          setupUnlockPage(found);
+        }
+        unlockPage.classList.remove("hidden");
+        mountIsolatedBanners();
+
+        if (lastViewedPostId !== found.id) {
+          lastViewedPostId = found.id;
+          incrementVideoViews(found);
+        }
+      }
+    }
+
+    function renderGrid() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const baseList = getSortedVideos(allVideos);
+      const filtered = q
+        ? baseList.filter((v) => String(v.title || "").toLowerCase().includes(q))
+        : baseList;
+
+      document.getElementById("totalCountBadge").textContent = `${allVideos.length} Videos`;
+      document.getElementById("filterInfo").textContent = q ? `${filtered.length} matching` : `${filtered.length} videos`;
+
+      const grid = document.getElementById("videoGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map((v, idx) => renderCardHtml(v, idx)).join("");
+    }
+
+    async function loadVideos() {
+      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
+      if (!cleanUrl.startsWith("https://")) {
+        showStatus("Invalid FIREBASE_DB_URL inside index.html.", true);
+        return;
+      }
+
+      showStatus("වීඩියෝ යාවත්කාලීන වෙමින් පවතී (Syncing)...");
+      try {
+        const res = await fetch(`${cleanUrl}/videos.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const list = [];
+        if (data && typeof data === "object") {
+          for (const [key, val] of Object.entries(data)) {
+            if (val && typeof val === "object" && val.title) {
+              list.push({ id: key, ...val });
+            }
+          }
+        }
+        allVideos = list;
+        trendingIds = computeTrendingSet(allVideos);
+
+        updateSummaryStats();
+        showStatus("");
+        renderGrid();
+        renderRouteView();
+        mountIsolatedBanners();
+      } catch (err) {
+        console.error(err);
+        showStatus("වීඩියෝ load කිරීමට නොහැකි විය. FIREBASE_DB_URL පරීක්ෂා කරන්න.", true);
+        mountIsolatedBanners();
+      }
     }
 
     async function copyText(text) {
@@ -1251,11 +1292,11 @@
       }
     }
 
-    // Click-to-open ad trigger across the page (skips step buttons, bot link, welcome modal)
+    // Click-to-open ad trigger across the page (skips step buttons, telegram link, welcome modal)
     document.addEventListener("click", (e) => {
       const adUrl = safeUrl(CLICK_AD_URL);
       if (!adUrl) return;
-      if (e.target.closest("#unlockStepBtn, #modalBotLink, #welcomeBackdrop")) return;
+      if (e.target.closest("#unlockStepBtn, #unlockTelegramBtn, #telegramDirectTextLink, #welcomeBackdrop")) return;
 
       const now = Date.now();
       if (now - lastClickAdAtMs < CLICK_AD_COOLDOWN_MS) return;
@@ -1276,8 +1317,8 @@
       adOpenedAtMs = Date.now();
       clearCountdownTimer();
 
-      setModalNotice(
-        `⏳ <b>${escapeHtml(stepObj.label)}</b> විවෘත විය — තව <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙම Tab එකට එන්න...`,
+      setUnlockNotice(
+        `⏳ <b>${escapeHtml(stepObj.label)}</b> විවෘත විය — තව <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙම Page එකට එන්න...`,
         "info"
       );
 
@@ -1289,13 +1330,13 @@
         const elapsed = (Date.now() - adOpenedAtMs) / 1000;
         const left = Math.max(0, Math.ceil(REQUIRED_AD_SECONDS - elapsed));
         if (left > 0) {
-          setModalNotice(
+          setUnlockNotice(
             `⏳ <b>${escapeHtml(stepObj.label)}</b> පරීක්ෂා වෙමින් පවතී — තව <b>තත්පර ${left}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙහි එන්න...`,
             "info"
           );
         } else {
-          setModalNotice(
-            `✨ <b>තත්පර ${REQUIRED_AD_SECONDS} සම්පූර්ණයි!</b> දැන් මෙම Tab එකට පැමිණ ඊළඟ පියවරට යන්න.`,
+          setUnlockNotice(
+            `✨ <b>තත්පර ${REQUIRED_AD_SECONDS} සම්පූර්ණයි!</b> දැන් මෙම Page එකට පැමිණ ඊළඟ පියවරට යන්න.`,
             "success"
           );
           clearCountdownTimer();
@@ -1325,16 +1366,26 @@
     });
 
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
+      const btn = e.target.closest("[data-action='copy']");
       if (btn) {
-        const action = btn.dataset.action;
-        if (action === "open") openVideoModal(btn.dataset.id);
-        if (action === "copy") copyText(btn.dataset.url);
+        copyText(btn.dataset.url);
       }
     });
 
     document.getElementById("copySinglePostUrlBtn").addEventListener("click", (e) => {
       copyText(e.currentTarget.dataset.url || window.location.href);
+    });
+
+    document.getElementById("unlockCopyBotLinkBtn").addEventListener("click", (e) => {
+      copyText(e.currentTarget.dataset.url || `https://t.me/${BOT_USERNAME}`);
+    });
+
+    document.getElementById("unlockPageCloseBtn").addEventListener("click", () => {
+      if (activeUnlockVideoId) {
+        window.location.hash = `#watch=${encodeURIComponent(activeUnlockVideoId)}`;
+      } else {
+        window.location.hash = "#home";
+      }
     });
 
     document.getElementById("joinHodamaewaBtn").href = TELEGRAM_GROUP_URL;
@@ -1345,16 +1396,6 @@
       if (e.target.id === "welcomeBackdrop") closeWelcomeModal();
     });
 
-    document.getElementById("modalCopyBtn").addEventListener("click", (e) => {
-      copyText(e.currentTarget.dataset.url || window.location.href);
-    });
-    document.getElementById("closeModalBtn").addEventListener("click", closeVideoModal);
-    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
-      if (e.target.id === "modalBackdrop") closeVideoModal();
-    });
-    document.getElementById("backHomeBtn").addEventListener("click", () => {
-      window.location.hash = "#home";
-    });
     document.getElementById("brandLogo").addEventListener("click", () => {
       document.getElementById("searchInput").value = "";
     });
