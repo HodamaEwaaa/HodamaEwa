@@ -516,7 +516,7 @@
       "https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"
     ];
     const SOCIAL_BAR_AD_SRC = "https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d";
-    const CLICK_BOOST_COOLDOWN_MS = 7000;
+    const CLICK_BOOST_COOLDOWN_MS = 4500;
 
     const UNLOCK_STEPS = [
       { label: "Unlock 1", url: "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6" },
@@ -571,7 +571,7 @@
         injectAdScript(SOCIAL_BAR_AD_SRC, "boost-social-bar-script");
       }
 
-      const isInteractiveClick = Boolean(targetEl && targetEl.closest("a, button, input, .video-card"));
+      const isInteractiveClick = Boolean(targetEl && targetEl.closest("a, button, input, .video-card, .sort-btn"));
       if (isInteractiveClick) {
         triggerExtraPopunder(false);
       }
@@ -1120,3 +1120,4 @@
   </script>
 </body>
 </html>
+```[cite: 3].
