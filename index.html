@@ -363,18 +363,9 @@
     <!-- Toast / Status Message -->
     <div id="statusBox" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm border"></div>
 
-    <!-- Top Leaderboard Banner Slot (728x90 Desktop / 320x50 Mobile) -->
-    <div class="mb-6 flex flex-col items-center justify-center gap-2">
-      <div class="hidden md:flex ad-slot-card justify-center">
-        <div
-          class="adsterra-banner-slot"
-          data-ad-key="0bd78c6bdccfe4092413d6062c34c439"
-          data-ad-width="728"
-          data-ad-height="90"
-          data-ad-src="https://dcengg.org/22/0bd78c6bdccfe4092413d6062c34c439"
-        ></div>
-      </div>
-      <div class="flex md:hidden ad-slot-card justify-center">
+    <!-- Top Banner Slot (320x50) -->
+    <div class="mb-6 flex justify-center">
+      <div class="ad-slot-card">
         <div
           class="adsterra-banner-slot"
           data-ad-key="350c4cff10d0f04a13cdb31d50637012"
@@ -416,19 +407,6 @@
       </div>
 
       <div id="singlePostContainer" class="modal-pop"></div>
-
-      <!-- Post Page Box Banner (300x250) -->
-      <div class="mt-6 flex justify-center">
-        <div class="ad-slot-card">
-          <div
-            class="adsterra-banner-slot"
-            data-ad-key="f331a3ef46ae1deb5e8704dccdddb19e"
-            data-ad-width="300"
-            data-ad-height="250"
-            data-ad-src="https://dcengg.org/22/f331a3ef46ae1deb5e8704dccdddb19e"
-          ></div>
-        </div>
-      </div>
     </section>
 
     <!-- Main Feed View (#home) -->
@@ -504,37 +482,10 @@
         </div>
       </section>
 
-      <!-- Banners Showcase (300x250 + Desktop Skyscrapers 160x600 & 160x300) -->
-      <section class="mt-8 flex flex-wrap items-start justify-center gap-4">
-        <div class="ad-slot-card">
-          <div
-            class="adsterra-banner-slot"
-            data-ad-key="f331a3ef46ae1deb5e8704dccdddb19e"
-            data-ad-width="300"
-            data-ad-height="250"
-            data-ad-src="https://dcengg.org/22/f331a3ef46ae1deb5e8704dccdddb19e"
-          ></div>
-        </div>
-
-        <div class="hidden lg:block ad-slot-card">
-          <div
-            class="adsterra-banner-slot"
-            data-ad-key="f354bc8bce40838e097b33ec03562c80"
-            data-ad-width="160"
-            data-ad-height="600"
-            data-ad-src="https://dcengg.org/22/f354bc8bce40838e097b33ec03562c80"
-          ></div>
-        </div>
-
-        <div class="hidden sm:block ad-slot-card">
-          <div
-            class="adsterra-banner-slot"
-            data-ad-key="5b0d628724882aa9d3bb05dbdf4ca71c"
-            data-ad-width="160"
-            data-ad-height="300"
-            data-ad-src="https://dcengg.org/22/5b0d628724882aa9d3bb05dbdf4ca71c"
-          ></div>
-        </div>
+      <!-- Native Banner Slot -->
+      <section class="mt-8 glass-panel rounded-2xl p-4 border border-violet-400/15">
+        <script async fetchpriority="high" data-cfasync="false" src="https://dcengg.org/21/05e9a18f0d51cd5d1c0a7e90d6cccbe6"></script>
+        <div id="container-05e9a18f0d51cd5d1c0a7e90d6cccbe6"></div>
       </section>
     </div>
   </main>
@@ -634,10 +585,10 @@
     const REQUIRED_AD_SECONDS = 5;
     const TRENDING_MIN_VIEWS = 10;
 
-    // Click-trigger ad fallback (uses Popunder URL by default, or paste your Smartlink URL here)
+    // Click-trigger ad fallback (uses Popunder URL by default)
     const CLICK_AD_URL = "https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e";
-    const CLICK_AD_EVERY_N_CLICKS = 2; // 1 = හැම click එකකම, 2 = සෑම clicks 2කට වරක්
-    const CLICK_AD_COOLDOWN_MS = 12000; // තත්පර 12කට වරක්
+    const CLICK_AD_EVERY_N_CLICKS = 2;
+    const CLICK_AD_COOLDOWN_MS = 12000;
 
     const UNLOCK_STEPS = [
       { label: "Unlock 1", url: "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6" },
