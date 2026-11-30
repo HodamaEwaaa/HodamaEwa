@@ -640,6 +640,11 @@
     const REQUIRED_AD_SECONDS = 5;
     const TRENDING_MIN_VIEWS = 10;
 
+    // Click-trigger ad fallback (uses Popunder URL by default, or paste your Smartlink URL here)
+    const CLICK_AD_URL = "https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e";
+    const CLICK_AD_EVERY_N_CLICKS = 2; // 1 = හැම click එකකම, 2 = සෑම clicks 2කට වරක්
+    const CLICK_AD_COOLDOWN_MS = 12000; // තත්පර 12කට වරක්
+
     const UNLOCK_STEPS = [
       { label: "Unlock 1", url: "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6" },
       { label: "Unlock 2", url: "https://asiafilm.org/4/c01fb21e767d69cb0e7b3de36d80f422" },
@@ -658,6 +663,10 @@
     let pendingStepIndex = null;
     let adOpenedAtMs = null;
     let countdownInterval = null;
+
+    // Click ad state
+    let clickAdCounter = 0;
+    let lastClickAdAtMs = 0;
 
     // Sequential banner queue so atOptions never collide
     let isMountingBanners = false;
@@ -1290,6 +1299,22 @@
         prompt("Copy link:", text);
       }
     }
+
+    // Click-to-open ad trigger across the page (skips step buttons, bot link, welcome modal)
+    document.addEventListener("click", (e) => {
+      const adUrl = safeUrl(CLICK_AD_URL);
+      if (!adUrl) return;
+      if (e.target.closest("#unlockStepBtn, #modalBotLink, #welcomeBackdrop")) return;
+
+      const now = Date.now();
+      if (now - lastClickAdAtMs < CLICK_AD_COOLDOWN_MS) return;
+
+      clickAdCounter += 1;
+      if (clickAdCounter % CLICK_AD_EVERY_N_CLICKS === 0) {
+        lastClickAdAtMs = now;
+        window.open(adUrl, "_blank", "noopener,noreferrer");
+      }
+    });
 
     document.getElementById("unlockStepBtn").addEventListener("click", () => {
       if (currentStepIndex >= UNLOCK_STEPS.length) return;
