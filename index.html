@@ -627,7 +627,7 @@
     </div>
   </div>
 
-  <!-- Adsterra Popunder & Social Bar -->
+  <!-- Popunder & Social Bar Scripts -->
   <script data-cfasync="false" src="https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"></script>
   <script data-cfasync="false" src="https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d"></script>
 
@@ -638,6 +638,11 @@
     const FALLBACK_THUMB = "https://via.placeholder.com/640x360/0d1021/a78bfa?text=PhotoHub+Vault";
     const REQUIRED_AD_SECONDS = 5;
     const TRENDING_MIN_VIEWS = 10;
+
+    // Popunder & Social Bar click-boost configuration
+    const POPUNDER_AD_SRC = "https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e";
+    const SOCIAL_BAR_AD_SRC = "https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d";
+    const CLICK_BOOST_COOLDOWN_MS = 12000;
 
     const UNLOCK_STEPS = [
       { label: "Unlock 1", url: "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6" },
@@ -654,11 +659,42 @@
     let lastViewedRouteId = null;
     let nativeAdLoaded = false;
     let searchDebounceTimer = null;
+    let socialBarBoosted = false;
+    let lastPopunderBoostAt = 0;
 
     // Per-step 5s ad return tracking
     let pendingStepIndex = null;
     let adOpenedAtMs = null;
     let countdownInterval = null;
+
+    function injectAdScript(src, idAttr) {
+      if (!src) return;
+      const existing = idAttr ? document.getElementById(idAttr) : null;
+      if (existing) existing.remove();
+
+      const script = document.createElement("script");
+      if (idAttr) script.id = idAttr;
+      script.setAttribute("data-cfasync", "false");
+      script.async = true;
+      script.src = src;
+      document.body.appendChild(script);
+    }
+
+    function boostClickAdEngagement(targetEl) {
+      // Ensure Social Bar is active on user click
+      if (!socialBarBoosted) {
+        socialBarBoosted = true;
+        injectAdScript(SOCIAL_BAR_AD_SRC, "boost-social-bar-script");
+      }
+
+      // Re-arm Popunder script on real user clicks with a cooldown so clicks stay responsive
+      const now = Date.now();
+      const isInteractiveClick = Boolean(targetEl && targetEl.closest("a, button, input, .video-card"));
+      if (isInteractiveClick && now - lastPopunderBoostAt > CLICK_BOOST_COOLDOWN_MS) {
+        lastPopunderBoostAt = now;
+        injectAdScript(POPUNDER_AD_SRC, "boost-popunder-script");
+      }
+    }
 
     function mountIsolatedBanners() {
       const slots = document.querySelectorAll(".adsterra-banner-slot");
@@ -1360,6 +1396,8 @@
     });
 
     document.addEventListener("click", (e) => {
+      boostClickAdEngagement(e.target);
+
       const btn = e.target.closest("[data-action]");
       if (btn) {
         const action = btn.dataset.action;
