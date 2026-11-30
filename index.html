@@ -614,6 +614,7 @@
     let searchDebounceTimer = null;
     let socialBarBoosted = false;
     let lastPopunderBoostAt = 0;
+    let lastAutoOpenedKey = "";
 
     // Per-step 5s ad return tracking
     let pendingStepIndex = null;
@@ -750,15 +751,42 @@
     function getBotLink(video) {
       const direct = safeUrl(video.bot_link);
       if (direct) return direct;
-      if (video.file_unique_id) {
-        return `https://t.me/${encodeURIComponent(BOT_USERNAME)}?start=vid_${encodeURIComponent(video.file_unique_id)}`;
+      const code = video.file_unique_id || video.id || "";
+      if (code) {
+        return `https://t.me/${encodeURIComponent(BOT_USERNAME)}?start=vid_${encodeURIComponent(code)}`;
       }
       return `https://t.me/${encodeURIComponent(BOT_USERNAME)}`;
     }
 
-    function getShareUrl(id) {
+    function getShareUrl(videoOrId) {
+      const id = typeof videoOrId === "string" ? videoOrId : (videoOrId && videoOrId.id) || "";
       const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}#vid=${encodeURIComponent(id)}`;
+      return `${base}#watch=${encodeURIComponent(id)}`;
+    }
+
+    function getIncomingVideoKeyFromUrl() {
+      const hash = window.location.hash || "";
+      const hashMatch = hash.match(/^#(?:watch|vid)=([^&]+)/i);
+      if (hashMatch) return decodeURIComponent(hashMatch[1]).trim();
+
+      const params = new URLSearchParams(window.location.search || "");
+      const qVal = params.get("watch") || params.get("vid") || params.get("start") || "";
+      return qVal.replace(/^vid_/i, "").trim();
+    }
+
+    function handleIncomingDeepLink() {
+      const key = getIncomingVideoKeyFromUrl();
+      if (!key || !allVideos.length || key === lastAutoOpenedKey) return;
+
+      const matched = allVideos.find(
+        (v) => String(v.id || "") === key || String(v.file_unique_id || "") === key
+      );
+
+      if (matched) {
+        lastAutoOpenedKey = key;
+        closeWelcomeModal();
+        openVideoModal(matched.id);
+      }
     }
 
     function openWelcomeModal() {
@@ -870,7 +898,7 @@
       const title = escapeHtml(video.title || "Untitled Video");
       const views = formatNumber(video.views);
       const unlocked = formatNumber(video.unlocked);
-      const shareLink = getShareUrl(video.id);
+      const shareLink = getShareUrl(video);
       const delayMs = Math.min(index * 35, 320);
       const trendBadge = renderTrendingBadgeHtml(video.id);
 
@@ -983,6 +1011,7 @@
         showStatus("");
         renderGrid();
         mountIsolatedBanners();
+        handleIncomingDeepLink();
       } catch (err) {
         console.error(err);
         showStatus("වීඩියෝ load කිරීමට නොහැකි විය. FIREBASE_DB_URL පරීක්ෂා කරන්න.", true);
@@ -1084,7 +1113,7 @@
       document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(video.views)} Views`;
       document.getElementById("modalUnlockedBadge").textContent = `🔓 ${formatNumber(video.unlocked)} Unlocked`;
       document.getElementById("modalBotLink").href = getBotLink(video);
-      document.getElementById("modalCopyBtn").dataset.url = getShareUrl(video.id);
+      document.getElementById("modalCopyBtn").dataset.url = getShareUrl(video);
 
       incrementVideoViews(video);
       renderUnlockStepUI();
@@ -1160,6 +1189,7 @@
     document.addEventListener("visibilitychange", verifyPendingAdReturn);
     window.addEventListener("focus", verifyPendingAdReturn);
     window.addEventListener("resize", mountIsolatedBanners, { passive: true });
+    window.addEventListener("hashchange", handleIncomingDeepLink);
 
     // Lazy-load native ad when user scrolls near it
     if ("IntersectionObserver" in window) {
