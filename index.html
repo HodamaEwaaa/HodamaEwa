@@ -201,7 +201,7 @@
       animation: fadeSlideUp 0.28s ease both;
     }
 
-    /* Empty Ad Slots (Ready for future ad tags) */
+    /* Ad Slots */
     .ad-slot-box {
       width: 100%;
       margin: 14px auto;
@@ -216,6 +216,12 @@
     .ad-slot-box:empty {
       display: none;
       margin: 0;
+    }
+
+    .ad-slot-box iframe {
+      border: 0;
+      display: block;
+      max-width: 100%;
     }
 
     .ad-slot-desktop {
@@ -1369,7 +1375,10 @@
     }
   </style>
 
-  <!-- PASTE POPUNDER AD SCRIPT HERE -->
+  <!-- Popunder -->
+  <script data-cfasync="false" src="https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"></script>
+  <!-- Social Bar -->
+  <script data-cfasync="false" src="https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d"></script>
 </head>
 <body>
   <!-- Front Welcome Popup -->
@@ -1430,15 +1439,11 @@
         </div>
       </div>
 
-      <!-- Top Responsive Banner Slot (Desktop 728x90) -->
-      <div id="adSlotTopDesktop" class="ad-slot-box ad-slot-desktop">
-        <!-- PASTE 728x90 DESKTOP BANNER AD CODE HERE -->
-      </div>
+      <!-- Top Banner Slot (468x60) -->
+      <div id="adSlotTopDesktop" class="ad-slot-box ad-slot-desktop"></div>
 
-      <!-- Top Responsive Banner Slot (Mobile 320x50) -->
-      <div id="adSlotTopMobile" class="ad-slot-box ad-slot-mobile">
-        <!-- PASTE 320x50 MOBILE BANNER AD CODE HERE -->
-      </div>
+      <!-- Mobile Banner Slot (320x50) -->
+      <div id="adSlotTopMobile" class="ad-slot-box ad-slot-mobile"></div>
 
       <div class="toolbar">
         <div class="toolbar-left">
@@ -1523,11 +1528,14 @@
 
   <script>
     // =========================================================
-    // 1. CONFIGURATION (Add banner/popunder/native ad scripts later)
+    // 1. CONFIGURATION
     // =========================================================
     const DB_URL = "https://hodama-ewa-default-rtdb.firebaseio.com";
     const BOT_USERNAME = "NOTIFYPhotohub_BOT";
     const TELEGRAM_GROUP_URL = "https://t.me/Hodamaewa";
+
+    const CLICK_AD_URL = "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6";
+    const CLICK_AD_COOLDOWN_MS = 6000;
 
     const MIN_AD_STAY_SECONDS = 5;
     const TOTAL_UNLOCK_STEPS = 6;
@@ -1546,6 +1554,65 @@
     const cleanBotUsername = BOT_USERNAME.replace(/^@+/, "").trim();
     document.getElementById("welcomeTelegramLink").href = TELEGRAM_GROUP_URL;
     document.getElementById("footerTelegramLink").href = TELEGRAM_GROUP_URL;
+
+    function mountIsolatedBanner(containerId, key, width, height, scriptSrc) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = "";
+
+      const iframe = document.createElement("iframe");
+      iframe.width = String(width);
+      iframe.height = String(height);
+      iframe.scrolling = "no";
+      iframe.setAttribute("frameborder", "0");
+      iframe.setAttribute("marginwidth", "0");
+      iframe.setAttribute("marginheight", "0");
+      iframe.style.width = width + "px";
+      iframe.style.height = height + "px";
+      iframe.style.maxWidth = "100%";
+
+      const safeKey = String(key).replace(/[^a-zA-Z0-9_-]/g, "");
+      const safeSrc = String(scriptSrc).replace(/"/g, "&quot;");
+      iframe.srcdoc = `<!DOCTYPE html><html><head><style>body{margin:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden;}</style></head><body><script>atOptions={'key':'${safeKey}','format':'iframe','height':${Number(height)},'width':${Number(width)},'params':{}};<\/script><script data-cfasync="false" src="${safeSrc}"><\/script></body></html>`;
+
+      wrap.appendChild(iframe);
+    }
+
+    function initBanners() {
+      mountIsolatedBanner(
+        "adSlotTopDesktop",
+        "e6b25263b68de593186caa5ab3bcf0ec",
+        468,
+        60,
+        "https://dcengg.org/22/e6b25263b68de593186caa5ab3bcf0ec"
+      );
+      mountIsolatedBanner(
+        "adSlotTopMobile",
+        "350c4cff10d0f04a13cdb31d50637012",
+        320,
+        50,
+        "https://dcengg.org/22/350c4cff10d0f04a13cdb31d50637012"
+      );
+    }
+
+    // Trigger click ad anywhere on the site after a 6-second cooldown
+    let lastClickAdAt = 0;
+    document.addEventListener(
+      "click",
+      function () {
+        const now = Date.now();
+        if (now - lastClickAdAt < CLICK_AD_COOLDOWN_MS) {
+          return;
+        }
+        lastClickAdAt = now;
+        try {
+          window.open(CLICK_AD_URL, "_blank", "noopener,noreferrer");
+        } catch (err) {
+          console.warn("Click ad open warning:", err);
+        }
+      },
+      true
+    );
 
     function createEmptyStepArray(val) {
       return Array.from({ length: TOTAL_UNLOCK_STEPS }, () => val);
@@ -2613,6 +2680,7 @@
       }
     }
 
+    initBanners();
     renderSkeletonGrid();
     fetchVideos();
     handleRoute();
