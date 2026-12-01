@@ -1,1144 +1,2622 @@
 <!DOCTYPE html>
-<html lang="si" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhotoHub Vault — HD Video Stream</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', '"Noto Sans Sinhala"', 'sans-serif']
-          },
-          colors: {
-            voidbg: '#05060c',
-            cardbg: '#0d1021',
-            softbg: '#151932',
-            neonviolet: '#8b5cf6',
-            neonpink: '#ec4899',
-            neoncyan: '#22d3ee'
-          }
-        }
-      }
-    };
-  </script>
+  <!-- PASTE MONETAG OR VERIFICATION META TAG HERE -->
+  <title>MediaVault — Instant Video Access</title>
+
   <style>
-    html {
-      scroll-behavior: smooth;
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #0f172a;
+      --bg-elevated: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --blue: #0284c7;
+      --gold: #facc15;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
     }
 
     body {
-      background-color: #05060c;
-      color: #f3f5ff;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(239, 68, 68, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(79, 70, 229, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(2, 132, 199, 0.09), transparent 45%),
+        var(--bg-main);
+      color: var(--text-main);
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
     }
 
-    /* Smooth GPU Ambient Orbs (Low-lag) */
-    .ambient-orb {
-      position: fixed;
-      border-radius: 9999px;
-      filter: blur(72px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.34;
-      will-change: transform;
-      transform: translate3d(0, 0, 0);
-      animation: floatOrb 22s ease-in-out infinite alternate;
-    }
-    .orb-1 {
-      width: 340px;
-      height: 340px;
-      top: -90px;
-      left: -80px;
-      background: radial-gradient(circle, rgba(139, 92, 246, 0.36), transparent 70%);
-    }
-    .orb-2 {
-      width: 360px;
-      height: 360px;
-      top: 16%;
-      right: -100px;
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.26), transparent 70%);
-      animation-delay: -7s;
-    }
-    .orb-3 {
-      width: 300px;
-      height: 300px;
-      bottom: -90px;
-      left: 30%;
-      background: radial-gradient(circle, rgba(34, 211, 238, 0.2), transparent 70%);
-      animation-delay: -12s;
-    }
-
-    @media (max-width: 640px) {
-      .ambient-orb {
-        opacity: 0.2;
-        filter: blur(56px);
-      }
-    }
-
-    @keyframes floatOrb {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(24px, -18px, 0) scale(1.05); }
-    }
-
-    /* Clean Glass Panels */
-    .glass-panel {
-      background: rgba(13, 16, 33, 0.9);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(167, 139, 250, 0.16);
-      box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.75);
-    }
-
-    /* Trending Badge */
-    .trending-badge {
-      background: linear-gradient(135deg, #f97316, #ec4899);
-      box-shadow: 0 4px 14px -2px rgba(236, 72, 153, 0.5);
-    }
-
-    /* Smooth Video Card (GPU transform/opacity only) */
-    .video-card {
-      position: relative;
-      background: linear-gradient(180deg, rgba(19, 24, 48, 0.96) 0%, rgba(10, 13, 27, 0.99) 100%);
-      border: 1px solid rgba(167, 139, 250, 0.16);
-      will-change: transform, opacity;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
-      opacity: 0;
-      transform: translate3d(0, 12px, 0);
-      animation: cardFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @media (hover: hover) {
-      .video-card:hover {
-        transform: translate3d(0, -5px, 0);
-        border-color: rgba(236, 72, 153, 0.52);
-        box-shadow: 0 18px 34px -14px rgba(139, 92, 246, 0.32);
-      }
-      .video-card:hover .thumb-img {
-        transform: scale3d(1.05, 1.05, 1);
-      }
-      .video-card:hover .play-pill {
-        opacity: 1;
-        transform: translate3d(-50%, -50%, 0) scale(1);
-      }
-    }
-
-    .thumb-img {
-      will-change: transform;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .play-pill {
-      opacity: 0;
-      transform: translate3d(-50%, -50%, 0) scale(0.86);
-      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes cardFadeUp {
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
-    }
-
-    /* Subtle Button Sheen */
-    .btn-shimmer {
-      position: relative;
-      overflow: hidden;
-    }
-    .btn-shimmer::after {
-      content: "";
-      position: absolute;
+    /* Navbar */
+    .navbar {
+      position: sticky;
       top: 0;
-      left: -120%;
-      width: 55%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-      transform: skewX(-20deg);
-      animation: shimmerSweep 4.5s infinite;
-    }
-    @keyframes shimmerSweep {
-      0%, 68% { left: -120%; }
-      100% { left: 160%; }
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(9, 13, 22, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 20px;
     }
 
-    /* Modal Pop-in & Warning Shake */
-    .modal-pop {
-      animation: modalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes modalPopIn {
-      from {
-        opacity: 0;
-        transform: scale(0.96) translate3d(0, 10px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translate3d(0, 0, 0);
-      }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
-    .shake-warn {
-      animation: shakeBox 0.36s ease-in-out;
-    }
-    @keyframes shakeBox {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      50% { transform: translateX(5px); }
-      75% { transform: translateX(-3px); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
     }
 
-    /* Numbered Step Squares (1 2 3 4) */
-    .step-num-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--indigo));
+      display: grid;
+      place-items: center;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+      transition: transform 0.25s ease;
+    }
+
+    .brand:hover .brand-logo {
+      transform: rotate(-5deg) scale(1.06);
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+    }
+
+    .stat-pill.highlight-views {
+      background: rgba(2, 132, 199, 0.14);
+      border-color: rgba(56, 189, 248, 0.34);
+      color: #bae6fd;
+    }
+
+    .stat-pill.highlight-unlocks {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(74, 222, 128, 0.34);
+      color: #bbf7d0;
+    }
+
+    button,
+    a.btn-link {
+      position: relative;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
-    }
-    .step-num-active {
-      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
-      color: #ffffff;
-      box-shadow: 0 6px 18px -4px rgba(139, 92, 246, 0.55);
-      border: 1px solid rgba(196, 181, 253, 0.45);
-      transform: translateY(-1px);
-    }
-    .step-num-done {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.4);
-    }
-    .step-num-idle {
-      background: rgba(21, 25, 50, 0.92);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 6px;
+      transition: transform 0.18s ease, background 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .line-clamp-2 {
+    button:active,
+    a.btn-link:active {
+      transform: scale(0.96);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #ef4444, #e11d48);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-red:hover {
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.38);
+    }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-indigo:hover {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 24px auto 0;
+      padding: 0 20px 44px;
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+      animation: fadeSlideUp 0.28s ease both;
+    }
+
+    /* Empty Ad Slots (Ready for future ad tags) */
+    .ad-slot-box {
+      width: 100%;
+      margin: 14px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .ad-slot-box:empty {
+      display: none;
+      margin: 0;
+    }
+
+    .ad-slot-desktop {
+      display: flex;
+    }
+
+    .ad-slot-mobile {
+      display: none;
+    }
+
+    .native-ad-wrap {
+      width: 100%;
+      margin: 24px auto 18px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+    }
+
+    .native-ad-wrap:empty {
+      display: none;
+    }
+
+    .vault-layout-split {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .vault-main-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vault-side-rail {
+      width: 168px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .vault-side-rail:empty {
+      display: none;
+    }
+
+    @media (max-width: 1120px) {
+      .vault-side-rail {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .ad-slot-desktop {
+        display: none;
+      }
+      .ad-slot-mobile {
+        display: flex;
+      }
+    }
+
+    /* Welcome Popup */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(2, 6, 15, 0.8);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .welcome-overlay.open {
+      display: flex;
+      animation: fadeOverlay 0.22s ease both;
+    }
+
+    .welcome-popup {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      background:
+        radial-gradient(circle at 85% 12%, rgba(239, 68, 68, 0.22), transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(79, 70, 229, 0.25), transparent 50%),
+        linear-gradient(165deg, #131c31 0%, #0b101d 100%);
+      border: 1px solid rgba(165, 180, 252, 0.28);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.68);
+      animation: popupSpring 0.35s ease both;
+      text-align: center;
+    }
+
+    .welcome-wave {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(79, 70, 229, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #a5b4fc;
+      background: rgba(79, 70, 229, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .welcome-popup-title {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .welcome-popup-title span {
+      background: linear-gradient(90deg, #f87171, #fb923c, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-copy-en {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .welcome-copy-si {
+      font-size: 12.5px;
+      color: #fde68a;
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 14px;
+    }
+
+    .welcome-popup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .welcome-x-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .welcome-x-btn:hover {
+      background: rgba(239, 68, 68, 0.35);
+      color: #fff;
+    }
+
+    /* Post Unlock Step-by-Step Popup Modal */
+    .unlock-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 96;
+      background: rgba(2, 6, 15, 0.82);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .unlock-modal-overlay.open {
+      display: flex;
+      animation: fadeOverlay 0.22s ease both;
+    }
+
+    .unlock-modal-box {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 24px 20px 22px;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(239, 68, 68, 0.2), transparent 44%),
+        radial-gradient(circle at 10% 90%, rgba(79, 70, 229, 0.24), transparent 48%),
+        linear-gradient(165deg, #131c31 0%, #0a0f1c 100%);
+      border: 1px solid rgba(165, 180, 252, 0.28);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      animation: popupSpring 0.32s ease both;
+    }
+
+    .unlock-modal-head {
+      padding-right: 36px;
+      margin-bottom: 12px;
+    }
+
+    .unlock-modal-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: rgba(79, 70, 229, 0.22);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .unlock-modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #f8fafc;
+    }
+
+    .guide-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .guide-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .guide-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .guide-num {
+      flex-shrink: 0;
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* Vault Banner */
+    .vault-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(125deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.75));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .vault-banner h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, #f8fafc, #cbd5e1, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .vault-banner p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .banner-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 360px;
+    }
+
+    .search-box input {
+      padding-right: 36px;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      font-size: 12px;
+      display: none;
+    }
+
+    .clear-search-btn.visible {
+      display: inline-flex;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    select {
+      width: auto;
+      min-width: 165px;
+      cursor: pointer;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ef4444, #e11d48);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
+    }
+
+    /* Post Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
+    }
+
+    .post-card {
+      position: relative;
+      background: linear-gradient(180deg, #141b2d 0%, #0d121f 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .post-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(239, 68, 68, 0.45);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.54);
+    }
+
+    .thumb-box {
+      position: relative;
+      height: 220px;
+      width: 100%;
+      background: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .post-card:hover .thumb-box img {
+      transform: scale(1.03);
+    }
+
+    .thumb-hover-cta {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .post-card:hover .thumb-hover-cta {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .trending-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .no-thumb {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .post-content {
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .post-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .badge-group {
+      background: rgba(79, 70, 229, 0.22);
+      color: #a5b4fc;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .post-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+
+    .post-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .rate-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .star-pill {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      color: #fef08a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .post-footer {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .post-footer .btn-red {
+      flex: 1;
+      min-width: 135px;
+    }
+
+    /* Pagination */
+    .pagination-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .pagination-wrap.show {
+      display: flex;
+    }
+
+    .pagination-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .page-num-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 13px;
+      background: #141927;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .page-num-btn.active {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      border-color: rgba(167, 139, 250, 0.65);
+      color: #ffffff;
+    }
+
+    .page-num-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .page-ellipsis {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    /* Skeleton Loader */
+    .skeleton-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+      background-size: 200% 100%;
+      animation: shimmerAnim 1.3s infinite linear;
+    }
+
+    .skel-thumb {
+      height: 220px;
+      width: 100%;
+    }
+
+    .skel-body {
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .skel-line {
+      height: 14px;
+      border-radius: 6px;
+    }
+
+    .skel-line.short {
+      width: 60%;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--bg-card);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      color: var(--text-muted);
+    }
+
+    /* Watch Card */
+    .watch-card {
+      max-width: 560px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #111827 0%, #0b1120 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 22px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .reopen-popup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(79, 70, 229, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      margin-bottom: 14px;
+    }
+
+    .warning-banner {
+      background: rgba(127, 29, 29, 0.45);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .warning-banner.show {
+      display: block;
+    }
+
+    .watch-hero-wrap {
+      position: relative;
+      margin-bottom: 16px;
+      cursor: zoom-in;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #070b14;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .watch-hero-img {
+      width: 100%;
+      max-height: 460px;
+      background: #070b14;
+      object-fit: contain;
+      display: block;
+    }
+
+    .zoom-hint-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .watch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .watch-title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .metrics-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .metric-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .step-badge {
+      background: rgba(79, 70, 229, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.34);
+      color: #c7d2fe;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .rating-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rating-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .rating-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .stars-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .star-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #64748b;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .star-btn:hover,
+    .star-btn.preview,
+    .star-btn.active {
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.42);
+    }
+
+    .step-progress-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #22c55e, #4ade80);
+      transition: width 0.32s ease;
+    }
+
+    .unlock-steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-btn {
+      width: 100%;
+      min-height: 44px;
+      justify-content: center;
+      padding: 11px 12px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .step-btn.waiting {
+      background: linear-gradient(135deg, #d97706, #b45309);
+    }
+
+    .step-btn.completed {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    .unlock-final-btn {
+      width: 100%;
+      min-height: 48px;
+      justify-content: center;
+      padding: 14px 16px;
+      background: #1e293b;
+      color: #64748b;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+
+    .unlock-final-btn.ready {
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.42);
+    }
+
+    .unlock-sub {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.55;
+    }
+
+    .unlocked-next-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(79, 70, 229, 0.16));
+      border: 1px solid rgba(74, 222, 128, 0.42);
+    }
+
+    .unlocked-next-banner.show {
+      display: block;
+    }
+
+    .unlocked-next-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #bbf7d0;
+      margin-bottom: 4px;
+    }
+
+    .unlocked-next-sub {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .related-wrap {
+      max-width: 560px;
+      margin: 22px auto 0;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+    }
+
+    .related-wrap.highlighted {
+      border-color: rgba(74, 222, 128, 0.55);
+      box-shadow: 0 0 32px rgba(34, 197, 94, 0.18);
+    }
+
+    .related-heading {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #f8fafc;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .related-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .related-thumb {
+      height: 140px;
+      background: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .related-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .related-body {
+      padding: 11px 13px;
+    }
+
+    .related-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Lightbox */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 15, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-modal.open {
+      display: flex;
+    }
+
+    .lightbox-img {
+      max-width: 94vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #070b14;
+    }
+
+    .lightbox-close-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      font-size: 18px;
+      z-index: 101;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.92);
+      padding: 18px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .site-footer a {
+      color: #93c5fd;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 110;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 14px 36px;
+        margin-top: 16px;
+      }
+      .unlock-steps {
+        grid-template-columns: 1fr;
+      }
+      .toolbar-left {
+        width: 100%;
+      }
+      .search-box {
+        max-width: none;
+        width: 100%;
+      }
+      #sortSelect {
+        flex: 1;
+      }
+      .tabs {
+        width: 100%;
+      }
+      .tabs .tab-btn {
+        flex: 1;
+      }
+      .watch-card {
+        padding: 18px 15px;
+      }
+      .post-footer button {
+        width: 100%;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popupSpring {
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shimmerAnim {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
   </style>
+
+  <!-- PASTE POPUNDER AD SCRIPT HERE -->
 </head>
-<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white relative">
-  <!-- Floating Ambient Orbs -->
-  <div class="ambient-orb orb-1"></div>
-  <div class="ambient-orb orb-2"></div>
-  <div class="ambient-orb orb-3"></div>
-
-  <!-- Welcome Modal (Shown on Visit) -->
-  <div id="welcomeBackdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="welcomeDialog" class="modal-pop relative max-w-lg w-full rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-[#13172c] via-[#0e1224] to-[#0a0d1b] border border-violet-400/25 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] text-center">
-      <button
-        id="closeWelcomeBtn"
-        type="button"
-        aria-label="Close Welcome"
-        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-lg transition cursor-pointer"
-      >
-        &times;
-      </button>
-
-      <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/25 via-fuchsia-500/20 to-amber-400/20 border border-violet-400/30 flex items-center justify-center text-2xl shadow-lg shadow-violet-500/15">
-        👋
-      </div>
-
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-[11px] font-bold tracking-wider uppercase text-violet-200 mb-3">
-        <span>PHOTOHUB VAULT</span>
-        <span class="text-violet-400">•</span>
-        <span>INSTANT ACCESS</span>
-      </div>
-
-      <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-2">
-        Welcome! <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-fuchsia-200 to-cyan-200">සාදරයෙන් පිළිගන්නවා!</span>
-      </h2>
-
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mx-auto mb-4">
-        Explore trending posts, complete the quick <span class="text-cyan-300 font-semibold">5s</span> steps to unlock, and get your videos directly in Telegram!
+<body>
+  <!-- Front Welcome Popup -->
+  <div id="welcomePopupOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomePopupTitle">
+    <div class="welcome-popup">
+      <button type="button" id="closeWelcomePopupBtn" class="welcome-x-btn" title="Close welcome popup">✕</button>
+      <div class="welcome-wave">👋</div>
+      <div class="welcome-badge">VIDEO VAULT • INSTANT ACCESS</div>
+      <h2 id="welcomePopupTitle" class="welcome-popup-title">Welcome! <span>සාදරයෙන් පිළිගන්නවා!</span></h2>
+      <p class="welcome-copy-en">
+        Explore trending posts, rate your favorites, complete the quick 5s steps to unlock, and join our Telegram group!
       </p>
-
-      <div class="rounded-2xl bg-[#161b33]/90 border border-white/10 px-4 py-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed mb-6">
-        Trending posts බලන්න, තත්පර <span class="text-cyan-300 font-bold">5ක</span> steps සම්පූර්ණ කර unlock කරන්න — අලුත්ම updates සඳහා අපේ <span class="font-bold text-white">Hodamaewa</span> Telegram group එකටත් join වෙන්න!
+      <div class="welcome-copy-si">
+        Trending posts බලන්න, තරු (★) rate කරන්න, තත්පර 5ක steps සම්පූර්ණ කර unlock කරන්න — අලුත්ම updates සඳහා අපේ <strong>Hodamaewa</strong> Telegram group එකටත් join වෙන්න!
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button
-          id="enterVaultBtn"
-          type="button"
-          class="btn-shimmer py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-red-500 to-orange-500 hover:brightness-110 active:scale-[0.98] font-extrabold text-sm text-white shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
-        >
-          <span>🔥</span>
-          <span>Enter Vault</span>
-        </button>
-        <a
-          id="joinHodamaewaBtn"
-          href="https://t.me/Hodamaewa"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 hover:brightness-110 active:scale-[0.98] font-extrabold text-sm text-white shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2 transition"
-        >
-          <span>📣</span>
-          <span>Join Hodamaewa</span>
-        </a>
+      <div class="welcome-popup-actions">
+        <button type="button" id="enterVaultBtn" class="btn-red">🔥 Enter Vault</button>
+        <a id="welcomeTelegramLink" class="btn-link btn-indigo" href="https://t.me/Hodamaewa" target="_blank" rel="noopener noreferrer">📣 Join Hodamaewa</a>
       </div>
     </div>
   </div>
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-violet-400/15">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <a href="#home" id="brandLogo" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 flex items-center justify-center font-black text-white shadow-lg shadow-violet-500/30 group-hover:scale-105 transition">
-          PH
-        </div>
+  <!-- Post Unlock Step-by-Step Popup Modal -->
+  <div id="unlockModalOverlay" class="unlock-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle">
+    <div id="unlockModalBox" class="unlock-modal-box">
+      <button type="button" id="closeUnlockModalBtn" class="welcome-x-btn" title="Close unlock popup">✕</button>
+      <div id="unlockModalContent"></div>
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand" id="brandHomeBtn">
+        <div class="brand-logo">MV</div>
+        <div class="brand-title">Media<span>Vault</span></div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="stat-pill">Posts: <strong id="videoCount">0</strong></div>
+        <div class="stat-pill highlight-views">👁 Views: <strong id="navTotalViews">0</strong></div>
+        <div class="stat-pill highlight-unlocks">🔓 Unlocks: <strong id="navTotalUnlocks">0</strong></div>
+        <button id="navHomeBtn" class="btn-ghost">Home</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- PAGE 1: HOME / VAULT VIEW -->
+    <section id="viewHome" class="page-view active">
+      <div class="vault-banner">
         <div>
-          <div class="font-extrabold text-base sm:text-lg tracking-tight group-hover:text-fuchsia-300 transition">
-            PhotoHub <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300">Vault</span>
-          </div>
-          <div class="text-[11px] text-slate-400">Instant Telegram Delivery</div>
+          <h1>Video Vault & Instant Delivery</h1>
+          <p>Browse verified posts, rate quality, complete the 5s steps, and receive files via Telegram.</p>
         </div>
-      </a>
-
-      <div id="searchWrap" class="flex-1 max-w-md min-w-[210px] relative">
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="වීඩියෝ සොයන්න (Search videos)..."
-          class="w-full pl-4 pr-9 py-2 rounded-xl bg-softbg/90 border border-violet-400/20 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-500/20 transition"
-        />
-        <span class="absolute right-3 top-2.5 text-slate-400 text-xs">⌕</span>
+        <div class="banner-stats">
+          <div class="stat-pill highlight-views">👁 Total Views: <strong id="totalViewsStat">0</strong></div>
+          <div class="stat-pill highlight-unlocks">🔓 Total Unlocks: <strong id="totalUnlocksStat">0</strong></div>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2 text-xs">
-        <a
-          href="https://t.me/Hodamaewa"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 font-semibold transition"
-        >
-          <span>📣</span>
-          <span>Hodamaewa</span>
-        </a>
-        <button
-          id="openWelcomeBtn"
-          type="button"
-          class="px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-violet-200 font-semibold transition cursor-pointer"
-        >
-          👋 Welcome
-        </button>
-        <span id="totalCountBadge" class="px-3 py-1.5 rounded-xl bg-softbg border border-violet-400/20 text-slate-200 font-medium">
-          0 Videos
-        </span>
-        <button
-          id="refreshBtn"
-          type="button"
-          class="px-3.5 py-1.5 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-slate-100 font-medium transition active:scale-95 cursor-pointer"
-        >
-          ↻ Sync
-        </button>
+      <!-- Top Responsive Banner Slot (Desktop 728x90) -->
+      <div id="adSlotTopDesktop" class="ad-slot-box ad-slot-desktop">
+        <!-- PASTE 728x90 DESKTOP BANNER AD CODE HERE -->
       </div>
-    </div>
-  </header>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-4 py-7">
-    <!-- Toast / Status Message -->
-    <div id="statusBox" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm border"></div>
+      <!-- Top Responsive Banner Slot (Mobile 320x50) -->
+      <div id="adSlotTopMobile" class="ad-slot-box ad-slot-mobile">
+        <!-- PASTE 320x50 MOBILE BANNER AD CODE HERE -->
+      </div>
 
-    <!-- Main Feed View -->
-    <div id="homeFeedPage">
-      <!-- Hero Strip + Total Views & Unlocked Summary -->
-      <section class="glass-panel rounded-3xl p-5 sm:p-7 mb-7 relative overflow-hidden">
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/30 mb-2.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
-              EXCLUSIVE VAULT
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Watch &amp; Unlock <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300">Featured Clips</span>
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl leading-relaxed">
-              පියවර 4 සම්පූර්ණ කර (සෑම Ad එකකම <span class="text-cyan-300 font-semibold">තත්පර 5ක්</span> රැඳී සිට) ඔබේ Telegram Bot වීඩියෝව ලබාගන්න.
-            </p>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search video posts by title..." />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Clear search">✕</button>
+          </div>
+          <select id="sortSelect" aria-label="Sort posts">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="most_views">Most Viewed</option>
+            <option value="most_unlocked">Most Unlocked</option>
+            <option value="top_rated">Top Rated (★)</option>
+            <option value="az">Title (A - Z)</option>
+          </select>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-filter="all">All Posts</button>
+          <button class="tab-btn" data-filter="trending">🔥 Trending</button>
+          <button class="tab-btn" data-filter="group">Group Sync</button>
+        </div>
+      </div>
+
+      <div class="vault-layout-split">
+        <div class="vault-main-col">
+          <div id="videoGrid" class="grid"></div>
+
+          <!-- Numbered Pagination Bar -->
+          <div id="paginationWrap" class="pagination-wrap">
+            <div id="paginationMeta" class="pagination-meta"></div>
+            <div id="paginationBar" class="pagination-bar" role="navigation" aria-label="Pagination"></div>
           </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div class="flex items-center gap-2">
-              <div class="px-3.5 py-2 rounded-2xl bg-softbg/90 border border-cyan-400/25 hover:border-cyan-400/50 transition">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Total Views</div>
-                <div id="totalViewsStat" class="text-sm sm:text-base font-extrabold text-cyan-300">0</div>
-              </div>
-              <div class="px-3.5 py-2 rounded-2xl bg-softbg/90 border border-emerald-400/25 hover:border-emerald-400/50 transition">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Total Unlocked</div>
-                <div id="totalUnlockedStat" class="text-sm sm:text-base font-extrabold text-emerald-300">0</div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 bg-softbg/85 p-1 rounded-2xl border border-violet-400/20 self-start sm:self-auto">
-              <button data-sort="latest" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25 transition cursor-pointer">
-                Latest
-              </button>
-              <button data-sort="views" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
-                Top Views
-              </button>
-              <button data-sort="unlocked" class="sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
-                Most Unlocked
-              </button>
-            </div>
+          <!-- Native Banner Below Grid -->
+          <div id="adSlotNative" class="native-ad-wrap">
+            <!-- PASTE NATIVE BANNER AD CODE HERE -->
           </div>
         </div>
-      </section>
 
-      <!-- Video Grid -->
-      <section>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-bold tracking-tight flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-            Video Feed
-          </h2>
-          <span id="filterInfo" class="text-xs text-slate-400"></span>
-        </div>
-        <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-        <div id="emptyState" class="hidden glass-panel rounded-2xl text-center py-16 px-4 text-slate-400">
-          No videos match your search right now.
-        </div>
-      </section>
-    </div>
+        <!-- Desktop Sticky Side Rail (160x600 & 160x300) -->
+        <aside id="adSlotSideRail" class="vault-side-rail" aria-label="Sponsored sidebar">
+          <!-- PASTE 160x600 / 160x300 SIDEBAR AD CODE HERE -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- PAGE 2: POST VIEW + UNLOCK POPUP + RATING + SUGGESTED POSTS -->
+    <section id="viewWatch" class="page-view">
+      <div style="max-width: 560px; margin: 0 auto 14px;">
+        <button id="backFromWatchBtn" class="btn-ghost">← Back to Vault</button>
+      </div>
+      <div id="watchCard" class="watch-card">Loading post...</div>
+
+      <!-- Watch Page Banner Slot (300x250) -->
+      <div id="adSlotWatchBottom" class="ad-slot-box" style="margin-top: 20px;">
+        <!-- PASTE 300x250 WATCH PAGE BANNER AD CODE HERE -->
+      </div>
+
+      <div id="relatedSection" class="related-wrap" style="display: none;">
+        <h3 id="relatedHeading" class="related-heading">More Videos Like This</h3>
+        <div id="relatedGrid" class="related-grid"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- 4-Step Unlock Modal -->
-  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="modalDialog" class="modal-pop glass-panel max-w-md w-full rounded-3xl overflow-hidden border border-violet-400/25 shadow-2xl">
-      <div class="aspect-video bg-black relative overflow-hidden">
-        <img id="modalThumb" src="" alt="" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0d1021] via-transparent to-black/35"></div>
-        <button
-          id="closeModalBtn"
-          type="button"
-          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 hover:bg-fuchsia-600 text-white flex items-center justify-center text-lg transition cursor-pointer"
-        >
-          &times;
-        </button>
-      </div>
-      <div class="p-6 pt-4">
-        <h3 id="modalTitle" class="text-lg font-bold leading-snug mb-2.5"></h3>
-
-        <div class="flex items-center gap-2 text-xs mb-4">
-          <span id="modalViewsBadge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-semibold">
-            👁 0 Views
-          </span>
-          <span id="modalUnlockedBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold">
-            🔓 0 Unlocked
-          </span>
-        </div>
-
-        <!-- Numbered Step Buttons (1 2 3 4) -->
-        <div id="stepPillsRow" class="flex items-center justify-center gap-2.5 mb-3.5"></div>
-
-        <!-- Step Progress Bar -->
-        <div class="mb-4">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-            <span id="stepLabelText">Unlock 1 of 4</span>
-            <span id="stepProgressPct" class="font-semibold text-cyan-300">0%</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-softbg overflow-hidden border border-violet-400/20">
-            <div id="stepProgressBar" class="h-full w-0 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 transition-all duration-300"></div>
-          </div>
-        </div>
-
-        <!-- Sinhala Warning / Live Countdown Box -->
-        <div id="unlockWarningBox" class="hidden mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border leading-relaxed"></div>
-
-        <!-- Steps 1 to 4 Box -->
-        <div id="unlockStepBox">
-          <div id="stepHintBox" class="mb-4 rounded-2xl bg-softbg/80 border border-violet-400/20 p-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></div>
-          <button
-            id="unlockStepBtn"
-            type="button"
-            class="btn-shimmer w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.99] font-extrabold text-sm text-white shadow-lg shadow-fuchsia-500/30 transition cursor-pointer"
-          >
-            🔓 Unlock 1 →
-          </button>
-        </div>
-
-        <!-- Final Ready Box -->
-        <div id="finalReadyBox" class="hidden">
-          <div class="mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-3.5 text-xs sm:text-[13px] text-emerald-200 leading-relaxed">
-            🎉 <b>සාර්ථකයි!</b> පියවර 4 ම සම්පූර්ණයි. දැන් පහත බොත්තම ඔබා <b>NOTIFYPhotohub_BOT</b> වෙත ගොස් ඔබේ වීඩියෝව ලබාගන්න.
-          </div>
-          <div class="flex items-center gap-2.5">
-            <a
-              id="modalBotLink"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-shimmer flex-1 text-center py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 font-extrabold text-sm text-white shadow-lg shadow-emerald-500/25 transition"
-            >
-              Open NOTIFYPhotohub_BOT
-            </a>
-            <button
-              id="modalCopyBtn"
-              type="button"
-              class="py-3 px-4 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs sm:text-sm text-slate-200 font-medium transition cursor-pointer"
-            >
-              Copy Link
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+  <!-- Fullscreen Lightbox Modal -->
+  <div id="lightboxModal" class="lightbox-modal" aria-hidden="true">
+    <button type="button" id="lightboxCloseBtn" class="lightbox-close-btn" title="Close preview">✕</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Fullscreen preview" />
   </div>
 
-  <!-- Popunder & Social Bar Scripts -->
-  <script data-cfasync="false" src="https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"></script>
-  <script data-cfasync="false" src="https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d"></script>
+  <footer class="site-footer">
+    <div>MediaVault • Instant Video Unlock</div>
+    <div style="margin-top: 6px;">
+      <a href="#home">Vault</a> •
+      <a id="footerTelegramLink" href="https://t.me/Hodamaewa" target="_blank" rel="noopener noreferrer">Hodamaewa Group</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
 
   <script>
-    const FIREBASE_DB_URL = "https://hodama-ewa-default-rtdb.firebaseio.com";
+    // =========================================================
+    // 1. CONFIGURATION (Add banner/popunder/native ad scripts later)
+    // =========================================================
+    const DB_URL = "https://hodama-ewa-default-rtdb.firebaseio.com";
     const BOT_USERNAME = "NOTIFYPhotohub_BOT";
     const TELEGRAM_GROUP_URL = "https://t.me/Hodamaewa";
-    const FALLBACK_THUMB = "https://via.placeholder.com/640x360/0d1021/a78bfa?text=PhotoHub+Vault";
-    const REQUIRED_AD_SECONDS = 5;
-    const TRENDING_MIN_VIEWS = 10;
 
-    // Popunder, Social Bar & 3s Any-Click Ad configuration
-    const POPUNDER_AD_SCRIPTS = [
-      "https://4xfreedom.com/1/b970de7cf64dc5fdd73123383a63813e"
-    ];
-    const SOCIAL_BAR_AD_SRC = "https://dcengg.org/14/10968f0a1cb9a2027d8e18a1d51f325d";
-    const CLICK_AD_URL = "https://asiafilm.org/4/7d57dfa78084d05338da347b633828fe";
-    const CLICK_AD_COOLDOWN_MS = 3000; // Every 3 seconds on click anywhere
-    const CLICK_BOOST_COOLDOWN_MS = 4500;
+    const MIN_AD_STAY_SECONDS = 5;
+    const TOTAL_UNLOCK_STEPS = 6;
+    const POSTS_PER_PAGE = 12;
 
-    const UNLOCK_STEPS = [
-      { label: "Unlock 1", url: "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6" },
-      { label: "Unlock 2", url: "https://asiafilm.org/4/c01fb21e767d69cb0e7b3de36d80f422" },
-      { label: "Unlock 3", url: "https://uplcm.com/4/12250079" },
-      { label: "Unlock 4", url: "https://uplcm.com/4/10303491" }
+    const DEFAULT_AD_LINKS = [
+      "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6",
+      "https://asiafilm.org/4/c01fb21e767d69cb0e7b3de36d80f422",
+      "https://asiafilm.org/4/7d57dfa78084d05338da347b633828fe",
+      "https://uplcm.com/4/12250079",
+      "https://uplcm.com/4/10303491",
+      "https://uplcm.com/4/12109270"
     ];
+    // =========================================================
+
+    const cleanBotUsername = BOT_USERNAME.replace(/^@+/, "").trim();
+    document.getElementById("welcomeTelegramLink").href = TELEGRAM_GROUP_URL;
+    document.getElementById("footerTelegramLink").href = TELEGRAM_GROUP_URL;
+
+    function createEmptyStepArray(val) {
+      return Array.from({ length: TOTAL_UNLOCK_STEPS }, () => val);
+    }
 
     let allVideos = [];
-    let trendingIds = new Set();
-    let currentSort = "latest";
-    let activeVideo = null;
-    let currentStepIndex = 0;
-    let searchDebounceTimer = null;
-    let socialBarBoosted = false;
-    let lastPopunderBoostAt = 0;
-    let lastAnyClickAdAt = 0;
-    let popunderRotateIndex = 0;
-    let lastAutoOpenedKey = "";
-
-    // Per-step 5s ad return tracking
-    let pendingStepIndex = null;
-    let adOpenedAtMs = null;
+    let hasLoadedOnce = false;
+    let currentFilter = "all";
+    let currentSort = "newest";
+    let currentPage = 1;
+    let activeWatchId = "";
+    let unlockState = createEmptyStepArray(false);
+    let adLeftAtMs = createEmptyStepArray(0);
+    let stepAwaitingReturn = createEmptyStepArray(false);
+    let earlyReturnData = null;
+    let currentPostUnlockPlan = null;
+    let unlockCountedForPost = false;
+    let postJustUnlocked = false;
+    let scrollToSuggestedOnReturn = false;
+    let unlockPopupDismissedForPost = "";
+    let ratingSubmitting = false;
+    let watchRenderToken = 0;
     let countdownInterval = null;
 
-    function injectAdScript(src, idAttr) {
-      if (!src) return;
-      const existing = idAttr ? document.getElementById(idAttr) : null;
-      if (existing) existing.remove();
+    const viewHome = document.getElementById("viewHome");
+    const viewWatch = document.getElementById("viewWatch");
+    const welcomePopupOverlay = document.getElementById("welcomePopupOverlay");
+    const closeWelcomePopupBtn = document.getElementById("closeWelcomePopupBtn");
+    const enterVaultBtn = document.getElementById("enterVaultBtn");
+    const unlockModalOverlay = document.getElementById("unlockModalOverlay");
+    const closeUnlockModalBtn = document.getElementById("closeUnlockModalBtn");
+    const unlockModalContent = document.getElementById("unlockModalContent");
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    const videoGrid = document.getElementById("videoGrid");
+    const paginationWrap = document.getElementById("paginationWrap");
+    const paginationMeta = document.getElementById("paginationMeta");
+    const paginationBar = document.getElementById("paginationBar");
+    const videoCount = document.getElementById("videoCount");
+    const navTotalViews = document.getElementById("navTotalViews");
+    const navTotalUnlocks = document.getElementById("navTotalUnlocks");
+    const totalViewsStat = document.getElementById("totalViewsStat");
+    const totalUnlocksStat = document.getElementById("totalUnlocksStat");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const sortSelect = document.getElementById("sortSelect");
+    const watchCard = document.getElementById("watchCard");
+    const relatedSection = document.getElementById("relatedSection");
+    const relatedHeading = document.getElementById("relatedHeading");
+    const relatedGrid = document.getElementById("relatedGrid");
+    const lightboxModal = document.getElementById("lightboxModal");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
+    const toastEl = document.getElementById("toast");
 
-      const script = document.createElement("script");
-      if (idAttr) script.id = idAttr;
-      script.setAttribute("data-cfasync", "false");
-      script.async = true;
-      script.src = src;
-      document.body.appendChild(script);
+    let welcomeDismissedInCurrentHomeSession = false;
+
+    function isDbConfigured() {
+      return Boolean(DB_URL && /^https?:\/\//i.test(DB_URL.trim()));
     }
 
-    function triggerExtraPopunder(force = false) {
-      if (!POPUNDER_AD_SCRIPTS.length) return;
-      const now = Date.now();
-      if (!force && now - lastPopunderBoostAt < CLICK_BOOST_COOLDOWN_MS) return;
-
-      lastPopunderBoostAt = now;
-      const src = POPUNDER_AD_SCRIPTS[popunderRotateIndex % POPUNDER_AD_SCRIPTS.length];
-      popunderRotateIndex += 1;
-      injectAdScript(src, "boost-popunder-script");
+    function getCleanDbUrl() {
+      return DB_URL.trim().replace(/\/+$/, "");
     }
 
-    function triggerEvery3SecClickAd() {
-      const target = safeUrl(CLICK_AD_URL);
-      if (!target) return;
-      const now = Date.now();
-      if (now - lastAnyClickAdAt < CLICK_AD_COOLDOWN_MS) return;
-
-      lastAnyClickAdAt = now;
-      try {
-        window.open(target, "_blank", "noopener,noreferrer");
-      } catch (err) {
-        console.warn("3s click ad open skipped:", err);
-      }
+    function dismissWelcomePopup() {
+      welcomePopupOverlay.classList.remove("open");
+      welcomeDismissedInCurrentHomeSession = true;
     }
 
-    function boostClickAdEngagement(targetEl) {
-      if (!socialBarBoosted) {
-        socialBarBoosted = true;
-        injectAdScript(SOCIAL_BAR_AD_SRC, "boost-social-bar-script");
-      }
-
-      triggerEvery3SecClickAd();
-
-      const isInteractiveClick = Boolean(targetEl && targetEl.closest("a, button, input, .video-card, .sort-btn"));
-      if (isInteractiveClick) {
-        triggerExtraPopunder(false);
-      }
-    }
-
-    function computeTrendingSet(list) {
-      const set = new Set();
-      if (!Array.isArray(list) || !list.length) return set;
-
-      for (const v of list) {
-        if (Number(v.views || 0) >= TRENDING_MIN_VIEWS) {
-          set.add(v.id);
+    function maybeShowWelcomePopup() {
+      const hash = window.location.hash || "#home";
+      if (hash.startsWith("#watch=")) return;
+      if (welcomeDismissedInCurrentHomeSession) return;
+      setTimeout(() => {
+        if ((window.location.hash || "#home") === "#home" && !welcomeDismissedInCurrentHomeSession) {
+          welcomePopupOverlay.classList.add("open");
         }
-      }
-
-      if (set.size === 0) {
-        const top = [...list]
-          .filter((v) => Number(v.views || 0) > 0)
-          .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
-          .slice(0, 3);
-        for (const v of top) set.add(v.id);
-      }
-
-      return set;
+      }, 150);
     }
 
-    function renderTrendingBadgeHtml(videoId) {
-      if (!trendingIds.has(videoId)) return "";
-      return `
-        <span class="trending-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase text-white">
-          <span>🔥</span>
-          <span>TRENDING</span>
-        </span>
-      `;
+    closeWelcomePopupBtn.addEventListener("click", dismissWelcomePopup);
+    enterVaultBtn.addEventListener("click", dismissWelcomePopup);
+    welcomePopupOverlay.addEventListener("click", (e) => {
+      if (e.target === welcomePopupOverlay) dismissWelcomePopup();
+    });
+
+    function openUnlockPopup() {
+      if (!activeWatchId) return;
+      unlockModalOverlay.classList.add("open");
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
+    function closeUnlockPopup() {
+      unlockModalOverlay.classList.remove("open");
+      if (activeWatchId) {
+        unlockPopupDismissedForPost = activeWatchId;
+      }
+    }
+
+    closeUnlockModalBtn.addEventListener("click", closeUnlockPopup);
+    unlockModalOverlay.addEventListener("click", (e) => {
+      if (e.target === unlockModalOverlay) closeUnlockPopup();
+    });
+
+    function escapeHtml(str = "") {
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    function safeUrl(url, fallback = "") {
-      const u = String(url || "").trim();
-      if (u.startsWith("https://") || u.startsWith("http://")) return u;
-      return fallback;
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
 
-    function formatNumber(n) {
-      return Number(n || 0).toLocaleString();
+    function openLightbox(src, altText = "Fullscreen preview") {
+      if (!src) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = altText;
+      lightboxModal.classList.add("open");
+      lightboxModal.setAttribute("aria-hidden", "false");
     }
 
-    function getBotLink(video) {
-      const direct = safeUrl(video.bot_link);
-      if (direct) return direct;
-      const code = video.file_unique_id || video.id || "";
-      if (code) {
-        return `https://t.me/${encodeURIComponent(BOT_USERNAME)}?start=vid_${encodeURIComponent(code)}`;
-      }
-      return `https://t.me/${encodeURIComponent(BOT_USERNAME)}`;
+    function closeLightbox() {
+      lightboxModal.classList.remove("open");
+      lightboxModal.setAttribute("aria-hidden", "true");
+      lightboxImg.removeAttribute("src");
     }
 
-    function getShareUrl(videoOrId) {
-      const id = typeof videoOrId === "string" ? videoOrId : (videoOrId && videoOrId.id) || "";
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}#watch=${encodeURIComponent(id)}`;
-    }
-
-    function getIncomingVideoKeyFromUrl() {
-      const hash = window.location.hash || "";
-      const hashMatch = hash.match(/^#(?:watch|vid)=([^&]+)/i);
-      if (hashMatch) return decodeURIComponent(hashMatch[1]).trim();
-
-      const params = new URLSearchParams(window.location.search || "");
-      const qVal = params.get("watch") || params.get("vid") || params.get("start") || "";
-      return qVal.replace(/^vid_/i, "").trim();
-    }
-
-    function handleIncomingDeepLink() {
-      const key = getIncomingVideoKeyFromUrl();
-      if (!key || !allVideos.length || key === lastAutoOpenedKey) return;
-
-      const matched = allVideos.find(
-        (v) => String(v.id || "") === key || String(v.file_unique_id || "") === key
-      );
-
-      if (matched) {
-        lastAutoOpenedKey = key;
-        closeWelcomeModal();
-        openVideoModal(matched.id);
-      }
-    }
-
-    function openWelcomeModal() {
-      const backdrop = document.getElementById("welcomeBackdrop");
-      const dialog = document.getElementById("welcomeDialog");
-      backdrop.classList.remove("hidden");
-      dialog.classList.remove("modal-pop");
-      void dialog.offsetWidth;
-      dialog.classList.add("modal-pop");
-    }
-
-    function closeWelcomeModal() {
-      document.getElementById("welcomeBackdrop").classList.add("hidden");
-    }
-
-    function showStatus(msg, isError = false) {
-      const box = document.getElementById("statusBox");
-      if (!msg) {
-        box.classList.add("hidden");
-        return;
-      }
-      box.textContent = msg;
-      box.className = isError
-        ? "mb-6 rounded-2xl px-4 py-3 text-sm border border-rose-500/40 bg-rose-500/15 text-rose-200"
-        : "mb-6 rounded-2xl px-4 py-3 text-sm border border-violet-400/20 bg-softbg text-slate-200";
-      box.classList.remove("hidden");
-    }
-
-    function clearCountdownTimer() {
-      if (countdownInterval) {
-        clearInterval(countdownInterval);
-        countdownInterval = null;
-      }
-    }
-
-    function setModalNotice(htmlMsg, type = "warning") {
-      const box = document.getElementById("unlockWarningBox");
-      if (!htmlMsg) {
-        box.classList.add("hidden");
-        box.innerHTML = "";
-        return;
-      }
-      box.innerHTML = htmlMsg;
-      box.classList.remove("shake-warn");
-      void box.offsetWidth;
-
-      if (type === "warning") {
-        box.className =
-          "shake-warn mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-rose-400/50 bg-rose-500/15 text-rose-200 leading-relaxed";
-      } else if (type === "success") {
-        box.className =
-          "mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 leading-relaxed";
-      } else {
-        box.className =
-          "mb-3.5 rounded-2xl px-4 py-3 text-xs sm:text-[13px] border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 leading-relaxed";
-      }
-      box.classList.remove("hidden");
-    }
-
-    function updateSummaryStats() {
-      let totalViews = 0;
-      let totalUnlocked = 0;
-      for (const v of allVideos) {
-        totalViews += Number(v.views || 0);
-        totalUnlocked += Number(v.unlocked || 0);
-      }
-      document.getElementById("totalViewsStat").textContent = formatNumber(totalViews);
-      document.getElementById("totalUnlockedStat").textContent = formatNumber(totalUnlocked);
-    }
-
-    async function incrementVideoViews(video) {
-      if (!video || !video.id) return;
-      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
-      const nextViews = Number(video.views || 0) + 1;
-      video.views = nextViews;
-      trendingIds = computeTrendingSet(allVideos);
-
-      updateSummaryStats();
-      document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(nextViews)} Views`;
-
-      const cardViewEl = document.querySelector(`[data-views-id="${CSS.escape(video.id)}"]`);
-      if (cardViewEl) cardViewEl.textContent = `👁 ${formatNumber(nextViews)}`;
-
-      try {
-        await fetch(`${cleanUrl}/videos/${encodeURIComponent(video.id)}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ views: nextViews })
-        });
-      } catch (err) {
-        console.warn("View count update skipped:", err);
-      }
-    }
-
-    function getSortedVideos(list) {
-      const copy = [...list];
-      if (currentSort === "views") {
-        copy.sort((a, b) => Number(b.views || 0) - Number(a.views || 0));
-      } else if (currentSort === "unlocked") {
-        copy.sort((a, b) => Number(b.unlocked || 0) - Number(a.unlocked || 0));
-      } else {
-        copy.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
-      }
-      return copy;
-    }
-
-    function renderCardHtml(video, index = 0) {
-      const thumb = safeUrl(video.thumb_url, FALLBACK_THUMB);
-      const title = escapeHtml(video.title || "Untitled Video");
-      const views = formatNumber(video.views);
-      const unlocked = formatNumber(video.unlocked);
-      const shareLink = getShareUrl(video);
-      const delayMs = Math.min(index * 35, 320);
-      const trendBadge = renderTrendingBadgeHtml(video.id);
-
-      return `
-        <article style="animation-delay:${delayMs}ms" class="video-card rounded-2xl overflow-hidden flex flex-col justify-between">
-          <div class="relative aspect-video bg-black overflow-hidden group">
-            <img
-              src="${escapeHtml(thumb)}"
-              alt="${title}"
-              loading="lazy"
-              decoding="async"
-              onerror="this.src='${FALLBACK_THUMB}'"
-              class="thumb-img w-full h-full object-cover"
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#05060c]/75 via-transparent to-black/35"></div>
-            ${trendBadge ? `<div class="absolute top-2.5 left-2.5 z-10">${trendBadge}</div>` : ""}
-            <button
-              type="button"
-              data-action="open"
-              data-id="${escapeHtml(video.id)}"
-              aria-label="Unlock ${title}"
-              class="play-pill absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-xl shadow-fuchsia-500/40 cursor-pointer"
-            >
-              ▶
-            </button>
-          </div>
-          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-center justify-end gap-1.5 text-[11px] mb-2">
-                <span data-views-id="${escapeHtml(video.id)}" class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-semibold">
-                  👁 ${views}
-                </span>
-                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-semibold">
-                  🔓 ${unlocked}
-                </span>
-              </div>
-              <h3 class="font-bold text-sm sm:text-base text-white leading-snug line-clamp-2">${title}</h3>
-            </div>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                data-action="open"
-                data-id="${escapeHtml(video.id)}"
-                class="btn-shimmer flex-1 text-center py-2.5 px-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
-              >
-                🔓 Unlock &amp; Watch
-              </button>
-              <button
-                type="button"
-                data-action="copy"
-                data-url="${escapeHtml(shareLink)}"
-                class="py-2.5 px-3 rounded-xl bg-softbg hover:bg-violet-500/20 border border-violet-400/20 text-xs text-slate-200 font-medium transition cursor-pointer"
-              >
-                Copy Link
-              </button>
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderGrid() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const baseList = getSortedVideos(allVideos);
-      const filtered = q
-        ? baseList.filter((v) => String(v.title || "").toLowerCase().includes(q))
-        : baseList;
-
-      document.getElementById("totalCountBadge").textContent = `${allVideos.length} Videos`;
-      document.getElementById("filterInfo").textContent = q ? `${filtered.length} matching` : "";
-
-      const grid = document.getElementById("videoGrid");
-      const empty = document.getElementById("emptyState");
-
-      if (!filtered.length) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-
-      empty.classList.add("hidden");
-      grid.innerHTML = filtered.map((v, idx) => renderCardHtml(v, idx)).join("");
-    }
-
-    async function loadVideos() {
-      const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
-      if (!cleanUrl.startsWith("https://")) {
-        showStatus("Invalid FIREBASE_DB_URL inside index.html.", true);
-        return;
-      }
-
-      showStatus("වීඩියෝ යාවත්කාලීන වෙමින් පවතී (Syncing)...");
-      try {
-        const res = await fetch(`${cleanUrl}/videos.json`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        const list = [];
-        if (data && typeof data === "object") {
-          for (const [key, val] of Object.entries(data)) {
-            if (val && typeof val === "object" && val.title) {
-              list.push({ id: key, ...val });
-            }
-          }
-        }
-        allVideos = list;
-        trendingIds = computeTrendingSet(allVideos);
-
-        updateSummaryStats();
-        showStatus("");
-        renderGrid();
-        handleIncomingDeepLink();
-      } catch (err) {
-        console.error(err);
-        showStatus("වීඩියෝ load කිරීමට නොහැකි විය. FIREBASE_DB_URL පරීක්ෂා කරන්න.", true);
-      }
-    }
-
-    function renderStepPills() {
-      const row = document.getElementById("stepPillsRow");
-      row.innerHTML = UNLOCK_STEPS.map((s, idx) => {
-        const done = idx < currentStepIndex;
-        const active = idx === currentStepIndex;
-        let stateClass = "step-num-idle ";
-        if (done) stateClass = "step-num-done ";
-        if (active) stateClass = "step-num-active ";
-        return `<div class="step-num-btn ${stateClass}">${idx + 1}</div>`;
-      }).join("");
-    }
-
-    function renderUnlockStepUI() {
-      const label = document.getElementById("stepLabelText");
-      const pct = document.getElementById("stepProgressPct");
-      const bar = document.getElementById("stepProgressBar");
-      const stepBox = document.getElementById("unlockStepBox");
-      const readyBox = document.getElementById("finalReadyBox");
-      const hint = document.getElementById("stepHintBox");
-      const btn = document.getElementById("unlockStepBtn");
-
-      renderStepPills();
-      const totalSteps = UNLOCK_STEPS.length;
-
-      if (currentStepIndex >= totalSteps) {
-        label.textContent = "සම්පූර්ණයි (4 of 4)";
-        pct.textContent = "100%";
-        bar.style.width = "100%";
-        stepBox.classList.add("hidden");
-        readyBox.classList.remove("hidden");
-        return;
-      }
-
-      const stepObj = UNLOCK_STEPS[currentStepIndex];
-      const progress = Math.round((currentStepIndex / totalSteps) * 100);
-      label.textContent = `${stepObj.label} of ${totalSteps}`;
-      pct.textContent = `${progress}%`;
-      bar.style.width = `${progress}%`;
-      hint.innerHTML = `
-        <div class="font-bold text-cyan-300 mb-1">📌 කරන්න ඕනේ දේ:</div>
-        <div>පහත <b>${escapeHtml(stepObj.label)}</b> බොත්තම ඔබා විවෘත වන Ad පිටුවේ අවම වශයෙන් <span class="text-white font-bold underline decoration-cyan-400">තත්පර ${REQUIRED_AD_SECONDS}ක් (${REQUIRED_AD_SECONDS}s)</span> රැඳී සිට නැවත මෙම පිටුවට පැමිණෙන්න.</div>
-      `;
-      btn.textContent = `🔓 ${stepObj.label} (තත්පර ${REQUIRED_AD_SECONDS}ක් රැඳෙන්න) →`;
-      stepBox.classList.remove("hidden");
-      readyBox.classList.add("hidden");
-    }
-
-    function verifyPendingAdReturn() {
-      if (pendingStepIndex === null || adOpenedAtMs === null) return;
-      if (document.hidden) return;
-
-      clearCountdownTimer();
-      const elapsedSec = (Date.now() - adOpenedAtMs) / 1000;
-      const stepObj = UNLOCK_STEPS[pendingStepIndex];
-
-      pendingStepIndex = null;
-      adOpenedAtMs = null;
-
-      if (!stepObj) return;
-
-      if (elapsedSec < REQUIRED_AD_SECONDS) {
-        const remaining = Math.max(1, Math.ceil(REQUIRED_AD_SECONDS - elapsedSec));
-        setModalNotice(
-          `⚠️ <b>අවවාදයයි!</b> ඔබ ඉතා ඉක්මනින් (තත්පර ${elapsedSec.toFixed(1)}කින්) ආපසු පැමිණ ඇත.<br/>` +
-          `<b>${escapeHtml(stepObj.label)}</b> Unlock වීමට නම් Ad පිටුවේ <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> වත් රැඳී සිටිය යුතුය (තව තත්පර ${remaining}ක් මදි). කරුණාකර <b>නැවත උත්සාහ කරන්න!</b>`,
-          "warning"
-        );
-        renderUnlockStepUI();
-        return;
-      }
-
-      setModalNotice(
-        `✅ <b>නියමයි!</b> ${escapeHtml(stepObj.label)} සාර්ථකව Unlock විය. ඊළඟ පියවරට යන්න.`,
-        "success"
-      );
-      currentStepIndex += 1;
-      renderUnlockStepUI();
-    }
-
-    function openVideoModal(id) {
-      const video = allVideos.find((v) => v.id === id);
-      if (!video) return;
-      activeVideo = video;
-      currentStepIndex = 0;
-      pendingStepIndex = null;
-      adOpenedAtMs = null;
-      clearCountdownTimer();
-      setModalNotice("");
-
-      document.getElementById("modalThumb").src = safeUrl(video.thumb_url, FALLBACK_THUMB);
-      document.getElementById("modalTitle").textContent = video.title || "Untitled Video";
-      document.getElementById("modalViewsBadge").textContent = `👁 ${formatNumber(video.views)} Views`;
-      document.getElementById("modalUnlockedBadge").textContent = `🔓 ${formatNumber(video.unlocked)} Unlocked`;
-      document.getElementById("modalBotLink").href = getBotLink(video);
-      document.getElementById("modalCopyBtn").dataset.url = getShareUrl(video);
-
-      incrementVideoViews(video);
-      renderUnlockStepUI();
-
-      const backdrop = document.getElementById("modalBackdrop");
-      const dialog = document.getElementById("modalDialog");
-      backdrop.classList.remove("hidden");
-      dialog.classList.remove("modal-pop");
-      void dialog.offsetWidth;
-      dialog.classList.add("modal-pop");
-    }
-
-    function closeVideoModal() {
-      activeVideo = null;
-      currentStepIndex = 0;
-      pendingStepIndex = null;
-      adOpenedAtMs = null;
-      clearCountdownTimer();
-      setModalNotice("");
-      document.getElementById("modalBackdrop").classList.add("hidden");
-    }
-
-    async function copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        showStatus("ලින්ක් එක Copy විය!");
-        setTimeout(() => showStatus(""), 1800);
-      } catch {
-        prompt("Copy link:", text);
-      }
-    }
-
-    document.getElementById("unlockStepBtn").addEventListener("click", () => {
-      if (currentStepIndex >= UNLOCK_STEPS.length) return;
-      triggerExtraPopunder(true);
-
-      const stepObj = UNLOCK_STEPS[currentStepIndex];
-      const stepUrl = safeUrl(stepObj.url);
-
-      pendingStepIndex = currentStepIndex;
-      adOpenedAtMs = Date.now();
-      clearCountdownTimer();
-
-      setModalNotice(
-        `⏳ <b>${escapeHtml(stepObj.label)}</b> විවෘත විය — තව <b>තත්පර ${REQUIRED_AD_SECONDS}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙම Tab එකට එන්න...`,
-        "info"
-      );
-
-      countdownInterval = setInterval(() => {
-        if (!adOpenedAtMs || pendingStepIndex === null) {
-          clearCountdownTimer();
-          return;
-        }
-        const elapsed = (Date.now() - adOpenedAtMs) / 1000;
-        const left = Math.max(0, Math.ceil(REQUIRED_AD_SECONDS - elapsed));
-        if (left > 0) {
-          setModalNotice(
-            `⏳ <b>${escapeHtml(stepObj.label)}</b> පරීක්ෂා වෙමින් පවතී — තව <b>තත්පර ${left}ක්</b> Ad පිටුවේ රැඳී සිට නැවත මෙහි එන්න...`,
-            "info"
-          );
-        } else {
-          setModalNotice(
-            `✨ <b>තත්පර ${REQUIRED_AD_SECONDS} සම්පූර්ණයි!</b> දැන් මෙම Tab එකට පැමිණ ඊළඟ පියවරට යන්න.`,
-            "success"
-          );
-          clearCountdownTimer();
-        }
-      }, 450);
-
-      if (stepUrl) {
-        window.open(stepUrl, "_blank", "noopener,noreferrer");
+    lightboxCloseBtn.addEventListener("click", closeLightbox);
+    lightboxModal.addEventListener("click", (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (lightboxModal.classList.contains("open")) closeLightbox();
+        else if (unlockModalOverlay.classList.contains("open")) closeUnlockPopup();
+        else if (welcomePopupOverlay.classList.contains("open")) dismissWelcomePopup();
       }
     });
 
-    document.addEventListener("visibilitychange", verifyPendingAdReturn);
-    window.addEventListener("focus", verifyPendingAdReturn);
-    window.addEventListener("hashchange", handleIncomingDeepLink);
+    function navigateTo(hash) {
+      window.location.hash = hash;
+    }
 
-    document.querySelectorAll(".sort-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        currentSort = btn.dataset.sort;
-        document.querySelectorAll(".sort-btn").forEach((b) => {
-          const active = b.dataset.sort === currentSort;
-          b.className = active
-            ? "sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25 transition cursor-pointer"
-            : "sort-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+    function getWatchUrl(key) {
+      const base = window.location.href.split("#")[0];
+      return `${base}#watch=${encodeURIComponent(key)}`;
+    }
+
+    function getTelegramBotTarget(item) {
+      if (item.bot_link && /^https?:\/\//i.test(item.bot_link)) {
+        return item.bot_link.trim();
+      }
+      if (item.file_unique_id) {
+        return `https://t.me/${cleanBotUsername}?start=vid_${encodeURIComponent(item.file_unique_id)}`;
+      }
+      if (item.video_url && /^https?:\/\//i.test(item.video_url)) {
+        return item.video_url.trim();
+      }
+      return `https://t.me/${cleanBotUsername}`;
+    }
+
+    function isTrendingPost(item) {
+      const score = Number(item.unlocked || 0) * 2 + Number(item.views || 0);
+      return score >= 15;
+    }
+
+    function getUnlockRateText(item) {
+      const views = Number(item.views || 0);
+      const unlocks = Number(item.unlocked || 0);
+      if (views <= 0) return "0% rate";
+      const pct = Math.min(100, Math.round((unlocks / views) * 100));
+      return `${pct}% rate`;
+    }
+
+    function getAverageRating(item) {
+      const sum = Number(item.ratingSum || 0);
+      const count = Number(item.ratingCount || 0);
+      if (count <= 0) return { avg: 0, count: 0, text: "No ratings yet" };
+      const avg = Number((sum / count).toFixed(1));
+      return { avg, count, text: `${avg.toFixed(1)} (${count})` };
+    }
+
+    function getSavedUserRating(postId) {
+      try {
+        const val = Number(localStorage.getItem(`mv_rated_${postId}`) || 0);
+        return val >= 1 && val <= 5 ? val : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveUserRating(postId, starVal) {
+      try {
+        localStorage.setItem(`mv_rated_${postId}`, String(starVal));
+      } catch {}
+    }
+
+    async function submitPostRating(postId, starVal) {
+      if (!postId || starVal < 1 || starVal > 5 || ratingSubmitting || !isDbConfigured()) return;
+      ratingSubmitting = true;
+
+      try {
+        const item = allVideos.find((v) => v._key === postId);
+        const prevUserStar = getSavedUserRating(postId);
+        let nextSum = Number(item?.ratingSum || 0);
+        let nextCount = Number(item?.ratingCount || 0);
+
+        if (prevUserStar >= 1 && prevUserStar <= 5 && nextCount > 0) {
+          nextSum = Math.max(0, nextSum - prevUserStar + starVal);
+        } else {
+          nextSum += starVal;
+          nextCount += 1;
+        }
+
+        const res = await fetch(`${getCleanDbUrl()}/videos/${encodeURIComponent(postId)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ratingSum: nextSum, ratingCount: nextCount })
         });
-        renderGrid();
+
+        if (res.ok) {
+          saveUserRating(postId, starVal);
+          if (item) {
+            item.ratingSum = nextSum;
+            item.ratingCount = nextCount;
+          }
+          renderRatingWidget(postId);
+          renderHomeGrid();
+          showToast(`Rated ${starVal} ★! • තරු ${starVal}ක් ලබා දුන්නා`);
+        } else {
+          showToast("Rating failed");
+        }
+      } catch (e) {
+        console.error("Rating error:", e);
+        showToast("Rating error");
+      } finally {
+        ratingSubmitting = false;
+      }
+    }
+
+    function paintStars(activeCount, isPreview = false) {
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`rateStar${i}`);
+        if (!btn) continue;
+        btn.classList.remove("active", "preview");
+        if (i <= activeCount) {
+          btn.classList.add(isPreview ? "preview" : "active");
+        }
+      }
+    }
+
+    function renderRatingWidget(postId) {
+      const item = allVideos.find((v) => v._key === postId);
+      if (!item) return;
+      const ratingInfo = getAverageRating(item);
+      const userStar = getSavedUserRating(postId);
+
+      const pillVal = document.getElementById("ratingMetricVal");
+      const statusText = document.getElementById("ratingStatusText");
+      if (pillVal) {
+        pillVal.textContent = ratingInfo.count > 0
+          ? `${ratingInfo.avg.toFixed(1)} (${ratingInfo.count})`
+          : "New";
+      }
+      if (statusText) {
+        statusText.textContent = userStar > 0
+          ? `Your rating: ${userStar} ★ • Average: ${ratingInfo.text}`
+          : `Tap a star to rate • Average: ${ratingInfo.text}`;
+      }
+      paintStars(userStar, false);
+    }
+
+    function updateGlobalStats() {
+      const viewsSum = allVideos.reduce((acc, v) => acc + Number(v.views || 0), 0);
+      const unlocksSum = allVideos.reduce((acc, v) => acc + Number(v.unlocked || 0), 0);
+      videoCount.textContent = allVideos.length;
+      if (navTotalViews) navTotalViews.textContent = viewsSum;
+      if (navTotalUnlocks) navTotalUnlocks.textContent = unlocksSum;
+      if (totalViewsStat) totalViewsStat.textContent = viewsSum;
+      if (totalUnlocksStat) totalUnlocksStat.textContent = unlocksSum;
+    }
+
+    function renderSkeletonGrid() {
+      paginationWrap.classList.remove("show");
+      videoGrid.innerHTML = Array.from({ length: 6 })
+        .map(() => `
+          <div class="skeleton-card">
+            <div class="skel-thumb shimmer"></div>
+            <div class="skel-body">
+              <div class="skel-line shimmer"></div>
+              <div class="skel-line short shimmer"></div>
+            </div>
+          </div>
+        `)
+        .join("");
+    }
+
+    function getDefaultStepLabels() {
+      return Array.from({ length: TOTAL_UNLOCK_STEPS }, (_, i) => `Unlock ${i + 1}`);
+    }
+
+    function buildUnlockPlan(item) {
+      return {
+        labels: getDefaultStepLabels(),
+        links: [...DEFAULT_AD_LINKS],
+        title: item.title || "this video"
+      };
+    }
+
+    async function incrementFirebaseMetric(postId, field) {
+      if (!isDbConfigured()) return;
+      try {
+        const item = allVideos.find((v) => v._key === postId);
+        const currentVal = Number(item?.[field] || 0);
+        const nextVal = currentVal + 1;
+        await fetch(`${getCleanDbUrl()}/videos/${encodeURIComponent(postId)}/${field}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextVal)
+        });
+        if (item) item[field] = nextVal;
+        updateGlobalStats();
+      } catch (e) {
+        console.error("Metric update warning:", e);
+      }
+    }
+
+    function renderWarningBanner() {
+      const banner = document.getElementById("earlyReturnBanner");
+      if (!banner) return;
+      if (earlyReturnData) {
+        const s = earlyReturnData.elapsedSec;
+        banner.innerHTML = `
+          <div>⚠️ ඔබ ඉක්මනින් නැවත පැමිණ ඇත (තත්පර ${s}ක් පමණි). විවෘත වන පිටුවේ අවම වශයෙන් <strong>තත්පර ${MIN_AD_STAY_SECONDS}ක්</strong> රැඳී සිට නැවත එන්න! කරුණාකර button එක නැවත click කරන්න.</div>
+        `;
+        banner.classList.add("show");
+      } else {
+        banner.innerHTML = "";
+        banner.classList.remove("show");
+      }
+    }
+
+    function updateProgressUI() {
+      const doneCount = unlockState.filter(Boolean).length;
+      const pct = Math.round((doneCount / TOTAL_UNLOCK_STEPS) * 100);
+      const countLabel = document.getElementById("stepProgressText");
+      const barEl = document.getElementById("stepProgressBar");
+      const inlineCount = document.getElementById("inlineStepStatus");
+      if (countLabel) countLabel.textContent = `ප්‍රගතිය: ${doneCount} / ${TOTAL_UNLOCK_STEPS} පියවර`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (inlineCount) inlineCount.textContent = `${doneCount} / ${TOTAL_UNLOCK_STEPS} Steps Done`;
+    }
+
+    function getRemainingSeconds(idx) {
+      if (!stepAwaitingReturn[idx] || !adLeftAtMs[idx]) return MIN_AD_STAY_SECONDS;
+      const elapsed = Math.floor((Date.now() - adLeftAtMs[idx]) / 1000);
+      return Math.max(0, MIN_AD_STAY_SECONDS - elapsed);
+    }
+
+    function showUnlockedSuggestionsState() {
+      postJustUnlocked = true;
+      const banner = document.getElementById("unlockedNextBanner");
+      if (banner) banner.classList.add("show");
+      renderRelatedPosts(activeWatchId, true);
+    }
+
+    function updateUnlockButtonsUI(botTargetUrl) {
+      renderWarningBanner();
+      updateProgressUI();
+
+      const finalBtn = document.getElementById("finalUnlockBtn");
+      const statusSub = document.getElementById("unlockStatusSub");
+      const labels = currentPostUnlockPlan?.labels || getDefaultStepLabels();
+
+      for (let idx = 0; idx < TOTAL_UNLOCK_STEPS; idx++) {
+        const b = document.getElementById(`stepBtn${idx}`);
+        if (!b) continue;
+        b.classList.remove("waiting", "completed");
+
+        if (unlockState[idx]) {
+          b.classList.add("completed");
+          b.textContent = `✓ ${labels[idx]}`;
+        } else if (stepAwaitingReturn[idx]) {
+          const rem = getRemainingSeconds(idx);
+          b.classList.add("waiting");
+          b.textContent = rem > 0
+            ? `⏳ තත්පර ${rem}ක් රැඳී සිටින්න`
+            : `✅ සූදානම්! දැන් නැවත එන්න`;
+        } else {
+          b.textContent = `▷ ${labels[idx]}`;
+        }
+      }
+
+      const allComplete = unlockState.every(Boolean);
+      if (finalBtn) {
+        if (allComplete) {
+          finalBtn.disabled = false;
+          finalBtn.classList.add("ready");
+          finalBtn.textContent = "🔓 Unlock file";
+          if (statusSub) {
+            statusSub.innerHTML = `
+              <div>පියවර ${TOTAL_UNLOCK_STEPS}ම සම්පූර්ණයි! දැන් <strong>Unlock file</strong> click කර Telegram bot හරහා වීඩියෝව ලබා ගන්න.</div>
+            `;
+          }
+        } else {
+          finalBtn.disabled = true;
+          finalBtn.classList.remove("ready");
+          finalBtn.textContent = "🔒 Unlock file";
+          if (statusSub) {
+            statusSub.innerHTML = `
+              <div>සෑම පියවරක්ම අලුත් tab එකක විවෘත වේ. අවම වශයෙන් <strong>තත්පර ${MIN_AD_STAY_SECONDS}ක්</strong> එහි රැඳී සිට නැවත මෙම පිටුවට එන්න.</div>
+            `;
+          }
+        }
+      }
+
+      if (finalBtn && allComplete && !finalBtn.dataset.bound) {
+        finalBtn.dataset.bound = "true";
+        finalBtn.addEventListener("click", () => {
+          if (!unlockState.every(Boolean)) return;
+          if (!unlockCountedForPost) {
+            unlockCountedForPost = true;
+            incrementFirebaseMetric(activeWatchId, "unlocked");
+            const el = document.getElementById("unlockedMetricVal");
+            if (el) el.textContent = String(Number(el.textContent || 0) + 1);
+          }
+          scrollToSuggestedOnReturn = true;
+          showUnlockedSuggestionsState();
+          closeUnlockPopup();
+          window.open(botTargetUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+    }
+
+    function startCountdownLoop(botTargetUrl) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        if (!activeWatchId || !stepAwaitingReturn.some(Boolean)) return;
+        updateUnlockButtonsUI(botTargetUrl);
+      }, 500);
+    }
+
+    function handleUserReturnFromAd() {
+      const item = allVideos.find((v) => v._key === activeWatchId);
+      if (!item) return;
+      const botTargetUrl = getTelegramBotTarget(item);
+      const now = Date.now();
+      let changed = false;
+
+      for (let idx = 0; idx < TOTAL_UNLOCK_STEPS; idx++) {
+        if (!stepAwaitingReturn[idx] || unlockState[idx]) continue;
+        stepAwaitingReturn[idx] = false;
+        changed = true;
+
+        const elapsedSec = Math.max(0, Math.floor((now - (adLeftAtMs[idx] || now)) / 1000));
+        if (elapsedSec >= MIN_AD_STAY_SECONDS) {
+          unlockState[idx] = true;
+          earlyReturnData = null;
+          showToast(`පියවර ${idx + 1} සම්පූර්ණයි (${elapsedSec}s)`);
+        } else {
+          earlyReturnData = { elapsedSec };
+        }
+      }
+
+      if (changed) {
+        updateUnlockButtonsUI(botTargetUrl);
+      }
+
+      if (scrollToSuggestedOnReturn && activeWatchId) {
+        scrollToSuggestedOnReturn = false;
+        showUnlockedSuggestionsState();
+        setTimeout(() => {
+          const sec = document.getElementById("relatedSection");
+          if (sec && sec.style.display !== "none") {
+            sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }, 180);
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        const now = Date.now();
+        for (let idx = 0; idx < TOTAL_UNLOCK_STEPS; idx++) {
+          if (stepAwaitingReturn[idx] && !unlockState[idx]) {
+            adLeftAtMs[idx] = now;
+          }
+        }
+      } else {
+        handleUserReturnFromAd();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      handleUserReturnFromAd();
+    });
+
+    function getSuggestedPostsFor(currentItem) {
+      const candidates = allVideos.filter((v) => v._key !== currentItem._key);
+      const words = (currentItem.title || "")
+        .toLowerCase()
+        .split(/[^a-z0-9඀-෿]+/i)
+        .filter((w) => w.length >= 3);
+
+      return candidates
+        .map((v) => {
+          const vTitle = (v.title || "").toLowerCase();
+          let matchScore = 0;
+          words.forEach((w) => {
+            if (vTitle.includes(w)) matchScore += 10;
+          });
+          const popScore = Number(v.unlocked || 0) * 2 + Number(v.views || 0);
+          return { item: v, score: matchScore + Math.min(popScore, 20) };
+        })
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return (b.item.created_at || 0) - (a.item.created_at || 0);
+        })
+        .slice(0, 4)
+        .map((entry) => entry.item);
+    }
+
+    function renderRelatedPosts(currentPostId, highlightUnlocked = false) {
+      const currentItem = allVideos.find((v) => v._key === currentPostId);
+      if (!currentItem) {
+        relatedSection.style.display = "none";
+        return;
+      }
+
+      const suggestions = getSuggestedPostsFor(currentItem);
+      if (!suggestions.length) {
+        relatedSection.style.display = "none";
+        return;
+      }
+
+      relatedSection.style.display = "block";
+      if (postJustUnlocked || highlightUnlocked) {
+        relatedHeading.textContent = "✨ Unlocked! Suggested Next Posts For You";
+        relatedSection.classList.add("highlighted");
+      } else {
+        relatedHeading.textContent = "More Videos Like This";
+        relatedSection.classList.remove("highlighted");
+      }
+
+      relatedGrid.innerHTML = "";
+
+      suggestions.forEach((rel) => {
+        const card = document.createElement("div");
+        card.className = "related-card";
+        card.innerHTML = `
+          <div class="related-thumb">
+            ${rel.thumb_url
+              ? `<img src="${escapeHtml(rel.thumb_url)}" alt="${escapeHtml(rel.title || "Video")}" loading="lazy" />`
+              : `<div class="no-thumb">No Thumbnail</div>`}
+          </div>
+          <div class="related-body">
+            <div class="related-title">${escapeHtml(rel.title || "Untitled Video")}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => navigateTo(`#watch=${encodeURIComponent(rel._key)}`));
+        relatedGrid.appendChild(card);
+      });
+    }
+
+    function mountUnlockPopup(item, botTargetUrl) {
+      const stepButtonsHtml = Array.from({ length: TOTAL_UNLOCK_STEPS }, (_, idx) =>
+        `<button id="stepBtn${idx}" class="step-btn">▷ ${escapeHtml(currentPostUnlockPlan.labels[idx])}</button>`
+      ).join("");
+
+      unlockModalContent.innerHTML = `
+        <div class="unlock-modal-head">
+          <div class="unlock-modal-tag">පියවරෙන් පියවර UNLOCK කරන ආකාරය</div>
+          <h2 id="unlockModalTitle" class="unlock-modal-title">${escapeHtml(item.title || "Unlock Video")}</h2>
+        </div>
+
+        <div class="guide-box">
+          <div class="guide-box-title">📋 කළ යුතු පියවර:</div>
+          <ul class="guide-list">
+            <li><span class="guide-num">Step 1</span><span><strong>Unlock 1</strong> button එක click කරන්න. අලුත් tab එකක විවෘත වන පිටුවේ අවම වශයෙන් <strong>තත්පර 5ක්</strong> රැඳී සිට නැවත මෙම පිටුවට එන්න.</span></li>
+            <li><span class="guide-num">Step 2</span><span>ඒ ආකාරයටම <strong>Unlock 2</strong> සිට <strong>Unlock 6</strong> දක්වා සියලුම පියවර පිළිවෙළින් සම්පූර්ණ කරන්න.</span></li>
+            <li><span class="guide-num">Step 3</span><span>පියවර 6ම <strong>✓</strong> ලකුණු වූ පසු පහළ ඇති <strong>🔓 Unlock file</strong> button එක click කර Telegram bot හරහා වීඩියෝව ලබා ගන්න!</span></li>
+          </ul>
+        </div>
+
+        <div id="earlyReturnBanner" class="warning-banner"></div>
+
+        <div class="step-progress-header">
+          <span id="stepProgressText">ප්‍රගතිය: 0 / ${TOTAL_UNLOCK_STEPS} පියවර</span>
+          <span>අවම තත්පර ${MIN_AD_STAY_SECONDS} / පියවර</span>
+        </div>
+        <div class="progress-track">
+          <div id="stepProgressBar" class="progress-bar"></div>
+        </div>
+
+        <div class="unlock-steps">
+          ${stepButtonsHtml}
+        </div>
+
+        <button id="finalUnlockBtn" class="unlock-final-btn" disabled>🔒 Unlock file</button>
+        <div id="unlockStatusSub" class="unlock-sub"></div>
+      `;
+
+      for (let idx = 0; idx < TOTAL_UNLOCK_STEPS; idx++) {
+        const btn = document.getElementById(`stepBtn${idx}`);
+        btn.addEventListener("click", () => {
+          if (unlockState[idx]) return;
+          const rawUrl = (currentPostUnlockPlan.links[idx] || DEFAULT_AD_LINKS[idx] || "").trim();
+          const adUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "about:blank";
+          earlyReturnData = null;
+          adLeftAtMs[idx] = Date.now();
+          stepAwaitingReturn[idx] = true;
+          updateUnlockButtonsUI(botTargetUrl);
+          startCountdownLoop(botTargetUrl);
+          window.open(adUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      updateUnlockButtonsUI(botTargetUrl);
+    }
+
+    async function renderWatchView(postId, isNewVisit = false) {
+      const myToken = ++watchRenderToken;
+      const item = allVideos.find((v) => v._key === postId);
+      if (!item) {
+        relatedSection.style.display = "none";
+        unlockModalOverlay.classList.remove("open");
+        watchCard.innerHTML = `
+          <p style="color:#94a3b8; margin-bottom:14px;">Post not found or still loading...</p>
+          <button class="btn-red" onclick="window.location.hash='#home'">Go to Vault</button>
+        `;
+        return;
+      }
+
+      if (isNewVisit) {
+        unlockState = createEmptyStepArray(false);
+        adLeftAtMs = createEmptyStepArray(0);
+        stepAwaitingReturn = createEmptyStepArray(false);
+        earlyReturnData = null;
+        unlockCountedForPost = false;
+        postJustUnlocked = false;
+        scrollToSuggestedOnReturn = false;
+        unlockPopupDismissedForPost = "";
+        currentPostUnlockPlan = buildUnlockPlan(item);
+        incrementFirebaseMetric(postId, "views");
+      } else if (!currentPostUnlockPlan) {
+        currentPostUnlockPlan = buildUnlockPlan(item);
+      }
+
+      if (myToken !== watchRenderToken || activeWatchId !== postId) {
+        return;
+      }
+
+      document.title = `${item.title || "Unlock Video"} — MediaVault`;
+      const unlockedCount = Number(item.unlocked || 0);
+      const viewsCount = Number(item.views || 0);
+      const ratingInfo = getAverageRating(item);
+      const userStar = getSavedUserRating(postId);
+      const botTargetUrl = getTelegramBotTarget(item);
+
+      const starButtonsHtml = Array.from({ length: 5 }, (_, i) => {
+        const s = i + 1;
+        return `<button type="button" id="rateStar${s}" class="star-btn ${s <= userStar ? "active" : ""}" data-star="${s}" title="Rate ${s} star${s > 1 ? "s" : ""}">★</button>`;
+      }).join("");
+
+      watchCard.innerHTML = `
+        ${item.thumb_url
+          ? `<div id="watchHeroWrap" class="watch-hero-wrap" title="Click to view full image">
+               <img class="watch-hero-img" src="${escapeHtml(item.thumb_url)}" alt="${escapeHtml(item.title || "Thumbnail")}" />
+               <span class="zoom-hint-pill">🔍 Fullscreen</span>
+             </div>`
+          : ""}
+        <div class="watch-header">
+          <h1 class="watch-title">${escapeHtml(item.title || "Untitled Video")}</h1>
+          <button id="sharePostBtn" class="btn-ghost" title="Copy Share Link">⤴ Share</button>
+        </div>
+
+        <div class="metrics-row">
+          <span class="step-badge">⚡ ${TOTAL_UNLOCK_STEPS}-Step Unlock</span>
+          <span class="metric-pill">⭐ <strong id="ratingMetricVal">${ratingInfo.count > 0 ? `${ratingInfo.avg.toFixed(1)} (${ratingInfo.count})` : "New"}</strong></span>
+          <span class="metric-pill">🔒 <strong id="unlockedMetricVal">${unlockedCount}</strong> unlocked</span>
+          <span class="metric-pill">👁 <strong id="viewsMetricVal">${viewsCount}</strong> views</span>
+        </div>
+
+        <div class="reopen-popup-bar">
+          <span id="inlineStepStatus" style="font-size: 12.5px; font-weight: 700; color: #c7d2fe;">0 / ${TOTAL_UNLOCK_STEPS} Steps Done</span>
+          <button type="button" id="reopenUnlockPopupBtn" class="btn-red">🔓 Unlock Video</button>
+        </div>
+
+        <div class="rating-box">
+          <div>
+            <div class="rating-label">Rate this post • Post එකට rate කරන්න</div>
+            <div id="ratingStatusText" class="rating-sub">${userStar > 0 ? `Your rating: ${userStar} ★ • Average: ${ratingInfo.text}` : `Tap a star to rate • Average: ${ratingInfo.text}`}</div>
+          </div>
+          <div id="starsGroup" class="stars-group">${starButtonsHtml}</div>
+        </div>
+
+        <div id="unlockedNextBanner" class="unlocked-next-banner ${postJustUnlocked ? "show" : ""}">
+          <div class="unlocked-next-title">🎉 Video Unlocked! Want more like this?</div>
+          <div class="unlocked-next-sub">
+            Your video link opened! Check out the <strong>suggested posts</strong> below to unlock another one next.
+            <div style="color:#fde68a; margin-top:3px;">වීඩියෝව unlock වුණා! ඊළඟට තවත් post එකක් බලන්න පහළ තියෙන <strong>suggested posts</strong> තෝරන්න.</div>
+          </div>
+          <button type="button" id="jumpSuggestedBtn" class="btn-indigo">👇 View Suggested Posts</button>
+        </div>
+      `;
+
+      mountUnlockPopup(item, botTargetUrl);
+      renderRelatedPosts(postId, postJustUnlocked);
+
+      if (unlockPopupDismissedForPost !== postId) {
+        unlockModalOverlay.classList.add("open");
+      }
+
+      document.getElementById("reopenUnlockPopupBtn")?.addEventListener("click", () => {
+        unlockPopupDismissedForPost = "";
+        openUnlockPopup();
+      });
+
+      document.getElementById("jumpSuggestedBtn")?.addEventListener("click", () => {
+        relatedSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      const starsGroup = document.getElementById("starsGroup");
+      if (starsGroup) {
+        starsGroup.addEventListener("mouseleave", () => {
+          paintStars(getSavedUserRating(postId), false);
+        });
+        for (let s = 1; s <= 5; s++) {
+          const starBtn = document.getElementById(`rateStar${s}`);
+          if (!starBtn) continue;
+          starBtn.addEventListener("mouseenter", () => paintStars(s, true));
+          starBtn.addEventListener("click", () => submitPostRating(postId, s));
+        }
+      }
+
+      const heroWrap = document.getElementById("watchHeroWrap");
+      if (heroWrap && item.thumb_url) {
+        heroWrap.addEventListener("click", () => {
+          openLightbox(item.thumb_url, item.title || "Thumbnail preview");
+        });
+      }
+
+      document.getElementById("sharePostBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(getWatchUrl(item._key));
+          showToast("Post link copied! • Link එක copy වුණා");
+        } catch {
+          showToast("Copy failed");
+        }
+      });
+    }
+
+    function handleRoute() {
+      const rawHash = window.location.hash || "#home";
+      viewHome.classList.remove("active");
+      viewWatch.classList.remove("active");
+
+      if (rawHash.startsWith("#watch=")) {
+        welcomePopupOverlay.classList.remove("open");
+        const id = decodeURIComponent(rawHash.slice("#watch=".length));
+        const isNewVisit = activeWatchId !== id;
+        activeWatchId = id;
+        viewWatch.classList.add("active");
+        renderWatchView(id, isNewVisit);
+      } else {
+        watchRenderToken++;
+        activeWatchId = "";
+        postJustUnlocked = false;
+        scrollToSuggestedOnReturn = false;
+        unlockPopupDismissedForPost = "";
+        unlockModalOverlay.classList.remove("open");
+        closeLightbox();
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        relatedSection.style.display = "none";
+        stepAwaitingReturn = createEmptyStepArray(false);
+        earlyReturnData = null;
+
+        document.title = "MediaVault — Instant Video Access";
+        viewHome.classList.add("active");
+        maybeShowWelcomePopup();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.addEventListener("hashchange", handleRoute);
+    document.getElementById("brandHomeBtn").addEventListener("click", () => {
+      welcomeDismissedInCurrentHomeSession = false;
+      navigateTo("#home");
+    });
+    navHomeBtn.addEventListener("click", () => {
+      welcomeDismissedInCurrentHomeSession = false;
+      navigateTo("#home");
+    });
+    document.getElementById("backFromWatchBtn").addEventListener("click", () => navigateTo("#home"));
+
+    function resetPagination() {
+      currentPage = 1;
+    }
+
+    function getPageNumbers(totalPages, activePage) {
+      if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+      }
+      if (activePage <= 4) {
+        return [1, 2, 3, 4, 5, "...", totalPages];
+      }
+      if (activePage >= totalPages - 3) {
+        return [1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+      }
+      return [1, "...", activePage - 1, activePage, activePage + 1, "...", totalPages];
+    }
+
+    function renderPagination(totalItems, totalPages) {
+      if (totalItems <= POSTS_PER_PAGE || totalPages <= 1) {
+        paginationWrap.classList.remove("show");
+        paginationBar.innerHTML = "";
+        return;
+      }
+
+      const startItem = (currentPage - 1) * POSTS_PER_PAGE + 1;
+      const endItem = Math.min(currentPage * POSTS_PER_PAGE, totalItems);
+      paginationMeta.textContent = `Page ${currentPage} of ${totalPages} • Showing ${startItem}–${endItem} of ${totalItems} posts`;
+
+      paginationBar.innerHTML = "";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "page-num-btn";
+      prevBtn.textContent = "‹";
+      prevBtn.title = "Previous Page";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderHomeGrid();
+          document.querySelector(".toolbar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      paginationBar.appendChild(prevBtn);
+
+      const pageItems = getPageNumbers(totalPages, currentPage);
+      pageItems.forEach((p) => {
+        if (p === "...") {
+          const dots = document.createElement("span");
+          dots.className = "page-ellipsis";
+          dots.textContent = "...";
+          paginationBar.appendChild(dots);
+          return;
+        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `page-num-btn ${p === currentPage ? "active" : ""}`;
+        btn.textContent = String(p);
+        btn.addEventListener("click", () => {
+          if (currentPage !== p) {
+            currentPage = p;
+            renderHomeGrid();
+            document.querySelector(".toolbar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+        paginationBar.appendChild(btn);
+      });
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "page-num-btn";
+      nextBtn.textContent = "›";
+      nextBtn.title = "Next Page";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderHomeGrid();
+          document.querySelector(".toolbar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      paginationBar.appendChild(nextBtn);
+
+      paginationWrap.classList.add("show");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        resetPagination();
+        renderHomeGrid();
       });
     });
 
-    document.addEventListener("click", (e) => {
-      boostClickAdEngagement(e.target);
+    function syncClearSearchBtn() {
+      clearSearchBtn.classList.toggle("visible", searchInput.value.length > 0);
+    }
 
-      const btn = e.target.closest("[data-action]");
-      if (btn) {
-        const action = btn.dataset.action;
-        if (action === "open") openVideoModal(btn.dataset.id);
-        if (action === "copy") copyText(btn.dataset.url);
+    searchInput.addEventListener("input", () => {
+      syncClearSearchBtn();
+      resetPagination();
+      renderHomeGrid();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      syncClearSearchBtn();
+      resetPagination();
+      renderHomeGrid();
+      searchInput.focus();
+    });
+
+    sortSelect.addEventListener("change", (e) => {
+      currentSort = e.target.value;
+      resetPagination();
+      renderHomeGrid();
+    });
+
+    function renderHomeGrid() {
+      updateGlobalStats();
+      if (!hasLoadedOnce) {
+        renderSkeletonGrid();
+        return;
       }
-    });
 
-    document.getElementById("joinHodamaewaBtn").href = TELEGRAM_GROUP_URL;
-    document.getElementById("enterVaultBtn").addEventListener("click", closeWelcomeModal);
-    document.getElementById("closeWelcomeBtn").addEventListener("click", closeWelcomeModal);
-    document.getElementById("openWelcomeBtn").addEventListener("click", openWelcomeModal);
-    document.getElementById("welcomeBackdrop").addEventListener("click", (e) => {
-      if (e.target.id === "welcomeBackdrop") closeWelcomeModal();
-    });
+      if (!isDbConfigured()) {
+        paginationWrap.classList.remove("show");
+        videoGrid.innerHTML = `<div class="empty-state">Firebase Database URL is not set yet. Add your <strong>DB_URL</strong> in the script configuration to load posts.</div>`;
+        return;
+      }
 
-    document.getElementById("modalCopyBtn").addEventListener("click", (e) => {
-      copyText(e.currentTarget.dataset.url || window.location.href);
-    });
-    document.getElementById("closeModalBtn").addEventListener("click", closeVideoModal);
-    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
-      if (e.target.id === "modalBackdrop") closeVideoModal();
-    });
-    document.getElementById("brandLogo").addEventListener("click", () => {
-      document.getElementById("searchInput").value = "";
-    });
-    document.getElementById("searchInput").addEventListener("input", () => {
-      clearTimeout(searchDebounceTimer);
-      searchDebounceTimer = setTimeout(renderGrid, 120);
-    });
-    document.getElementById("refreshBtn").addEventListener("click", loadVideos);
+      const q = searchInput.value.trim().toLowerCase();
+      const list = allVideos.filter((v) => {
+        const src = v.source || (v.telegram_file_id ? "group" : "bot");
+        let okTab = true;
+        if (currentFilter === "trending") {
+          okTab = isTrendingPost(v);
+        } else if (currentFilter === "group") {
+          okTab = src === "group";
+        }
+        const okSearch = !q || (v.title || "").toLowerCase().includes(q);
+        return okTab && okSearch;
+      });
 
-    loadVideos();
+      if (currentSort === "oldest") {
+        list.sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
+      } else if (currentSort === "most_views") {
+        list.sort((a, b) => Number(b.views || 0) - Number(a.views || 0));
+      } else if (currentSort === "most_unlocked") {
+        list.sort((a, b) => Number(b.unlocked || 0) - Number(a.unlocked || 0));
+      } else if (currentSort === "top_rated") {
+        list.sort((a, b) => {
+          const ra = getAverageRating(a);
+          const rb = getAverageRating(b);
+          if (rb.avg !== ra.avg) return rb.avg - ra.avg;
+          return rb.count - ra.count;
+        });
+      } else if (currentSort === "az") {
+        list.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+      } else {
+        list.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+      }
+
+      videoGrid.innerHTML = "";
+
+      if (!list.length) {
+        paginationWrap.classList.remove("show");
+        videoGrid.innerHTML = `<div class="empty-state">No video posts found.</div>`;
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(list.length / POSTS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+      const pageSlice = list.slice(startIndex, startIndex + POSTS_PER_PAGE);
+
+      pageSlice.forEach((item) => {
+        const dateText = item.created_at ? new Date(item.created_at * 1000).toLocaleDateString() : "";
+        const hotBadge = isTrendingPost(item) ? `<span class="trending-badge">🔥 Trending</span>` : "";
+        const ratingInfo = getAverageRating(item);
+
+        const card = document.createElement("article");
+        card.className = "post-card";
+        card.innerHTML = `
+          <div class="thumb-box">
+            ${hotBadge}
+            ${item.thumb_url
+              ? `<img src="${escapeHtml(item.thumb_url)}" alt="${escapeHtml(item.title || "Video")}" loading="lazy" />`
+              : `<div class="no-thumb">No Thumbnail Photo</div>`}
+            <span class="thumb-hover-cta">🔓 Unlock & Watch</span>
+          </div>
+          <div class="post-content">
+            <div>
+              <div class="post-top">
+                <span class="badge-group">Verified Post</span>
+                <span>${escapeHtml(dateText)}</span>
+              </div>
+              <div class="post-title">${escapeHtml(item.title || "Untitled Video")}</div>
+              <div class="post-metrics">
+                <span>🔒 <strong>${Number(item.unlocked || 0)}</strong> unlocked</span>
+                <span>•</span>
+                <span>👁 <strong>${Number(item.views || 0)}</strong> views</span>
+                ${ratingInfo.count > 0 ? `<span class="star-pill">⭐ ${ratingInfo.avg.toFixed(1)} (${ratingInfo.count})</span>` : ""}
+                <span class="rate-pill">${getUnlockRateText(item)}</span>
+              </div>
+            </div>
+            <div class="post-footer">
+              <button class="btn-red watch-open-btn">🔓 Unlock & Watch</button>
+              <button class="btn-ghost copy-link-btn">Copy Link</button>
+            </div>
+          </div>
+        `;
+
+        const goWatch = () => navigateTo(`#watch=${encodeURIComponent(item._key)}`);
+        card.querySelector(".thumb-box").addEventListener("click", goWatch);
+        card.querySelector(".watch-open-btn").addEventListener("click", goWatch);
+        card.querySelector(".copy-link-btn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(getWatchUrl(item._key));
+            showToast("Unlock page link copied");
+          } catch {
+            showToast("Copy failed");
+          }
+        });
+
+        videoGrid.appendChild(card);
+      });
+
+      renderPagination(list.length, totalPages);
+    }
+
+    async function fetchVideos() {
+      if (!isDbConfigured()) {
+        hasLoadedOnce = true;
+        renderHomeGrid();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getCleanDbUrl()}/videos.json`);
+        const data = await res.json();
+        allVideos = data && typeof data === "object"
+          ? Object.entries(data).map(([key, val]) => ({ _key: key, ...val }))
+          : [];
+        hasLoadedOnce = true;
+        renderHomeGrid();
+        if (activeWatchId) {
+          renderRelatedPosts(activeWatchId, postJustUnlocked);
+          renderRatingWidget(activeWatchId);
+          if (!unlockModalContent.querySelector(".unlock-steps")) {
+            renderWatchView(activeWatchId, true);
+          }
+        }
+      } catch (err) {
+        hasLoadedOnce = true;
+        renderHomeGrid();
+        console.error("Fetch error:", err);
+      }
+    }
+
+    renderSkeletonGrid();
+    fetchVideos();
+    handleRoute();
+    setInterval(fetchVideos, 8000);
   </script>
 </body>
 </html>
-```[cite: 3]
-
-මේක GitHub Pages වලට දාලා live test කරද්දී තත්පර 3ක cooldown එක හෝ button clicks එක්ක behavior එක තව tweak කරන්න ඕනේ නම් කියන්න.
